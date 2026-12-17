@@ -54,13 +54,12 @@ namespace WMMS.BLL.Services.Implementation
 
 				await unitOfWork.GetRepository<Market>().AddAsync(mapping);
 				await unitOfWork.Commit();
-
+				response.Success(true);
 			}
 			catch (Exception ex)
 			{
 				response.Failure($"error {ex.Message}", 500);
 			}
-			response.Success(true);
 			return response;
 		}
 

@@ -4,6 +4,7 @@ using WMMS.BLL.Model.DTO_s.MarketInventoryDTO_s;
 using WMMS.BLL.Model.DTO_s.ProductDTO_s;
 using WMMS.BLL.Model.DTO_s.RegisterDTO_s;
 using WMMS.BLL.Model.DTO_s.RoleDTO_s;
+using WMMS.BLL.Model.DTO_s.SaleDTO_s;
 using WMMS.BLL.Model.DTO_s.StockTransferDTO_s;
 using WMMS.BLL.Model.DTO_s.WareHouseDTO_s;
 using WMMS.BLL.Model.DTO_s.WareHouseInventoryDTO_s;
@@ -110,6 +111,9 @@ namespace WMMS.BLL.Mappers
 		  .ForMember(dest => dest.ProductPrice, opt => opt.MapFrom(src => src.Product.Price));
 
 			CreateMap<MarketInventory, UpdateMarketProductDTO>().ReverseMap();
+
+
+			CreateMap<SaleProductDTO, Sale>();
 
 
 			//Product

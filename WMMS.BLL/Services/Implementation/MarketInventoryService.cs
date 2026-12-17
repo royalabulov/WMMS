@@ -104,6 +104,12 @@ namespace WMMS.BLL.Services.Implementation
 				.GetRepository<MarketInventory>()
 				.FirstOrDefaultAsync(x => x.MarketId == updateMarketProductDTO.MarketId && x.ProductId == updateMarketProductDTO.ProductId);
 
+			if (getProductId == null)
+			{
+				response.Failure("Product not found", 404);
+				return response;
+			}
+
 			var mapping = mapper.Map(updateMarketProductDTO, getProductId);
 
 			unitOfWork.GetRepository<MarketInventory>().UpdateAsync(mapping);

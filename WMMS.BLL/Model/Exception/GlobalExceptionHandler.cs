@@ -21,8 +21,6 @@ namespace WMMS.BLL.Model.Exception
 			{
 				ValidationException => StatusCodes.Status400BadRequest,
 
-				NullReferenceException => StatusCodes.Status404NotFound,
-
 				UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
 
 				_ => StatusCodes.Status500InternalServerError
@@ -32,8 +30,7 @@ namespace WMMS.BLL.Model.Exception
 			{
 				error = statusCode == StatusCodes.Status500InternalServerError
 				? "An unexpected error occurred. Please try again later."
-				: context.Exception.Message,
-				stackTrace = statusCode == StatusCodes.Status500InternalServerError ? null : context.Exception.StackTrace
+				: context.Exception.Message
 			};
 
 			if (statusCode == StatusCodes.Status500InternalServerError)

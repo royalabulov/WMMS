@@ -11,11 +11,13 @@ namespace WMMS.BLL.Services.Implementation
 	public class RegisterService : IRegisterService
 	{
 		private readonly UserManager<AppUser> userManager;
+		private readonly RoleManager<AppRole> roleManager;
 		private readonly IMapper mapper;
 
-		public RegisterService(UserManager<AppUser> userManager, IMapper mapper)
+		public RegisterService(UserManager<AppUser> userManager, RoleManager<AppRole> roleManager, IMapper mapper)
 		{
 			this.userManager = userManager;
+			this.roleManager = roleManager;
 			this.mapper = mapper;
 		}
 
@@ -164,10 +166,36 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			if (role == null || role.Length == 0)
+			{
+				response.Failure("Role is required", 400);
+				return response;
+			}
+
+			foreach (var roleName in role)
+			{
+				if (!await roleManager.RoleExistsAsync(roleName))
+				{
+					response.Failure($"{roleName} role not found", 404);
+					return response;
+				}
+			}
+
 			var userRole = await userManager.GetRolesAsync(getUserId);
 
-			await userManager.RemoveFromRoleAsync(getUserId, userRole.ToString());
-			await userManager.AddToRoleAsync(getUserId, role.ToString());
+			var removeResult = await userManager.RemoveFromRolesAsync(getUserId, userRole);
+			if (!removeResult.Succeeded)
+			{
+				response.Failure(removeResult.Errors.Select(x => x.Description).ToList(), 400);
+				return response;
+			}
+
+			var addResult = await userManager.AddToRolesAsync(getUserId, role);
+			if (!addResult.Succeeded)
+			{
+				response.Failure(addResult.Errors.Select(x => x.Description).ToList(), 400);
+				return response;
+			}
 
 			response.Success(true);
 			return response;
@@ -197,6 +225,7 @@ namespace WMMS.BLL.Services.Implementation
 
 			var userRole = await userManager.GetRolesAsync(getUserId);
 
+			response.Success(userRole.ToArray());
 			return response;
 		}
 	}

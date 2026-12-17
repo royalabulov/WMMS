@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using WMMS.BLL.Model.DTO_s.JwtDTO_s;
@@ -67,15 +68,8 @@ namespace WMMS.BLL.Services.Implementation
 
 		public string CreateRefreshToken()
 		{
-			var tokenHandler = new JwtSecurityTokenHandler();
-			var key = Encoding.ASCII.GetBytes(configuration["AppSettings:RefreshTokenSecret"]);
-			var tokenDescriptor = new SecurityTokenDescriptor
-			{
-				SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)
-			};
-
-			var refreshToken = tokenHandler.CreateToken(tokenDescriptor);
-			return tokenHandler.WriteToken(refreshToken);
+			var randomNumber = RandomNumberGenerator.GetBytes(64);
+			return Convert.ToHexString(randomNumber);
 		}
 	}
 }

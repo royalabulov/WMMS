@@ -95,8 +95,17 @@ namespace WMMS.BLL.Services.Implementation
 			}
 
 			var mapping = mapper.Map(updateRoleDTO,roleId);
-			await roleManager.UpdateAsync(mapping);
+			var updateRole = await roleManager.UpdateAsync(mapping);
 
+			if (updateRole.Succeeded)
+			{
+				response.Success(true);
+			}
+			else
+			{
+				var errors = updateRole.Errors.Select(e => e.Description).ToList();
+				response.Failure(errors, 400);
+			}
 			return response;
 			
 		}
