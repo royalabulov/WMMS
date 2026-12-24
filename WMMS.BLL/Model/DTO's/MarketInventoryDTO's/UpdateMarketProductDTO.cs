@@ -2,7 +2,6 @@
 {
 	public class UpdateMarketProductDTO
 	{
-		public string ProductName { get; set; }
 		public int MarketId { get; set; }
 		public int ProductId { get; set; }
 		public int ProductQuantity { get; set; }

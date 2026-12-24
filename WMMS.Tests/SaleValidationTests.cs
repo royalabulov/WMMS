@@ -65,7 +65,7 @@ namespace WMMS.Tests
 			await AssertRejected(client.PostAsJsonAsync("/api/Sale/CreateSale", new
 			{
 				marketId,
-				products = new[] { new { productId = milk, productName = "Milk", quantity = 1 } }
+				products = new[] { new { productId = milk, quantity = 1 } }
 			}));
 		}
 
@@ -97,7 +97,7 @@ namespace WMMS.Tests
 		{
 			using var context = factory.CreateContext();
 			var product = new Product { ProductName = productName, Price = 2, CreateDate = Today.AddDays(-30), ExpireDate = expireDate };
-			context.Add(new MarketInventory { MarketId = marketId, Product = product, ProductName = productName, ProductQuantity = StartingStock });
+			context.Add(new MarketInventory { MarketId = marketId, Product = product, ProductQuantity = StartingStock });
 			await context.SaveChangesAsync();
 			return product.Id;
 		}
@@ -108,7 +108,7 @@ namespace WMMS.Tests
 			{
 				marketId,
 				saleDate,
-				products = products.Select(x => new { productId = x.Id, productName = "Any", quantity = x.Quantity })
+				products = products.Select(x => new { productId = x.Id, quantity = x.Quantity })
 			});
 		}
 

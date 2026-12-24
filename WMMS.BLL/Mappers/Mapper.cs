@@ -48,14 +48,12 @@ namespace WMMS.BLL.Mappers
 				.ForMember(x => x.WareHouseQuantity, opt => opt.MapFrom(opt => opt.WareHouseQuantity));
 
 			CreateMap<WareHouseInventory, CreateWareHouseProductDTO>()
-		       .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Product.ProductName))
 		       .ForMember(dest => dest.ProductQuantity, opt => opt.MapFrom(src => src.WareHouseQuantity));
 
 			CreateMap<CreateWareHouseProductDTO, WareHouseInventory>()
 				.ForMember(dest => dest.WareHouseQuantity, opt => opt.MapFrom(src => src.ProductQuantity));
 		    
 			CreateMap<WareHouseInventory, UpdateWareHouseInventoryDTO>()
-				.ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Product.ProductName))
 				.ForMember(dest => dest.ProductPrice, opt => opt.MapFrom(src => src.Product.Price));
 
 			CreateMap<UpdateWareHouseInventoryDTO, WareHouseInventory>()
@@ -70,14 +68,11 @@ namespace WMMS.BLL.Mappers
 				.ForMember(x => x.ProductQuantity, opt => opt.MapFrom(src => src.Quantity))
 				.ForMember(x => x.ArrivalDate, opt => opt.MapFrom(src => src.TransferDate)).ReverseMap();
 
-			CreateMap<MarketInventory, GetAllMarketProductDTO>().ReverseMap();
-
 			CreateMap<MarketInventory, UpdateMarketProductDTO>().ReverseMap();
 
 
 			//StockTransfer
 			CreateMap<CreateStockTransferDTO, StockTransfer>()
-			   .ForMember(x => x.ProductName, opt => opt.MapFrom(src => src.ProductName))
 			   .ForMember(dest => dest.ProductId, opt => opt.MapFrom(src => src.ProductId))
 			   .ForMember(dest => dest.WareHouseId, opt => opt.MapFrom(src => src.WareHouseId))
 			   .ForMember(dest => dest.MarketId, opt => opt.MapFrom(src => src.MarketId))
@@ -100,6 +95,7 @@ namespace WMMS.BLL.Mappers
 
 			//MarketInventory
 			CreateMap<MarketInventory, GetAllMarketProductDTO>()
+		  .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Product.ProductName))
 		  .ForMember(dest => dest.ProductPrice, opt => opt.MapFrom(src => src.GetSalePrice(src.Product)));
 
 			CreateMap<MarketInventory, UpdateMarketProductDTO>().ReverseMap();

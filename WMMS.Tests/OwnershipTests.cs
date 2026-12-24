@@ -59,7 +59,7 @@ namespace WMMS.Tests
 		[Fact]
 		public async Task ManagerChangesOnlyOwnMarketStock()
 		{
-			var change = new { marketId = marketA, productId, productName = "Milk", productQuantity = 99, productPrice = 2, arrivalDate = DateTime.Now };
+			var change = new { marketId = marketA, productId, productQuantity = 99, productPrice = 2, arrivalDate = DateTime.Now };
 			var delete = $"/api/MarketInventory/DeleteProduct?productId={productId}&marketId={marketA}";
 
 			await AssertDenied(managerB.PutAsJsonAsync("/api/MarketInventory/UpdateMarketProduct", change));
@@ -74,8 +74,8 @@ namespace WMMS.Tests
 		[Fact]
 		public async Task StorekeeperChangesOnlyOwnWareHouseStock()
 		{
-			var add = new { wareHouseId = wareHouseA, productId, productName = "Milk", productQuantity = 5, arrivalDate = DateTime.Now };
-			var change = new { wareHouseId = wareHouseA, productId, productName = "Milk", wareHouseQuantity = 99, productPrice = 2, arrivalDate = DateTime.Now };
+			var add = new { wareHouseId = wareHouseA, productId, productQuantity = 5, arrivalDate = DateTime.Now };
+			var change = new { wareHouseId = wareHouseA, productId, wareHouseQuantity = 99, productPrice = 2, arrivalDate = DateTime.Now };
 			var delete = $"/api/WareHouseInventory/DeleteProduct?productId={productId}&WareHouseInventoryId={wareHouseA}";
 
 			await AssertDenied(storekeeperB.PostAsJsonAsync("/api/WareHouseInventory/CreateWareHouseProduct", add));
@@ -107,7 +107,7 @@ namespace WMMS.Tests
 		{
 			await AssertOk(Transfer(storekeeperA, wareHouseA, marketA, 1));
 			var id = await Read(x => x.StockTransfer.Select(t => t.Id).SingleAsync());
-			var change = new { id, productName = "Milk", quantity = 3, transferDate = DateTime.Now, wareHouseInventoryId = 0 };
+			var change = new { id, quantity = 3, transferDate = DateTime.Now, wareHouseInventoryId = 0 };
 
 			await AssertDenied(storekeeperB.PutAsJsonAsync("/api/StockTransfer/UpdateStockTransfer", change));
 			await AssertDenied(storekeeperB.DeleteAsync($"/api/StockTransfer/DeleteStockTransfer?id={id}"));
@@ -162,7 +162,7 @@ namespace WMMS.Tests
 			productId = product.Id;
 
 			context.Add(new WareHouseInventory { WareHouseId = wareHouseA, ProductId = productId, WareHouseQuantity = StartingStock });
-			context.Add(new MarketInventory { MarketId = marketA, ProductId = productId, ProductName = "Milk", ProductQuantity = StartingStock });
+			context.Add(new MarketInventory { MarketId = marketA, ProductId = productId, ProductQuantity = StartingStock });
 			await context.SaveChangesAsync();
 		}
 
@@ -189,7 +189,7 @@ namespace WMMS.Tests
 			{
 				marketId,
 				saleDate = DateTime.Now,
-				products = new[] { new { productId, productName = "Milk", quantity } }
+				products = new[] { new { productId, quantity } }
 			});
 		}
 
@@ -200,7 +200,6 @@ namespace WMMS.Tests
 				wareHouseId,
 				marketId,
 				productId,
-				productName = "Milk",
 				quantity,
 				transferDate = DateTime.Now
 			});

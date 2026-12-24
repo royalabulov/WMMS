@@ -114,7 +114,6 @@ namespace WMMS.Tests
 				wareHouseId = wareHouse.Id,
 				marketId,
 				productId,
-				productName = "Milk",
 				quantity = 10,
 				transferDate = DateTime.Now
 			}));
@@ -131,7 +130,6 @@ namespace WMMS.Tests
 			{
 				marketId,
 				productId,
-				productName = "Milk",
 				productQuantity = 10,
 				productPrice,
 				arrivalDate = DateTime.Now
@@ -144,7 +142,7 @@ namespace WMMS.Tests
 			{
 				marketId,
 				saleDate = DateTime.Now,
-				products = new[] { new { productId, productName = "Milk", quantity } }
+				products = new[] { new { productId, quantity } }
 			}));
 		}
 

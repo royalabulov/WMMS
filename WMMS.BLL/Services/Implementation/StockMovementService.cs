@@ -33,8 +33,7 @@ namespace WMMS.BLL.Services.Implementation
 				marketInventory = new MarketInventory
 				{
 					MarketId = stockTransfer.MarketId,
-					ProductId = stockTransfer.ProductId,
-					ProductName = stockTransfer.ProductName
+					ProductId = stockTransfer.ProductId
 				};
 
 				await unitOfWork.GetRepository<MarketInventory>().AddAsync(marketInventory);

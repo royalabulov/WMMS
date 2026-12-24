@@ -23,7 +23,7 @@ namespace WMMS.Tests
 			{
 				marketId,
 				saleDate = DateTime.Now,
-				products = new[] { new { productId, productName = "Milk", quantity = 1 } }
+				products = new[] { new { productId, quantity = 1 } }
 			});
 
 			Assert.Equal(new[] { HttpStatusCode.OK, HttpStatusCode.Conflict }, statuses);
@@ -43,7 +43,6 @@ namespace WMMS.Tests
 				wareHouseId,
 				marketId,
 				productId,
-				productName = "Milk",
 				quantity = 1,
 				transferDate = DateTime.Now
 			});
@@ -63,7 +62,6 @@ namespace WMMS.Tests
 			{
 				wareHouseId,
 				productId,
-				productName = "Milk",
 				productQuantity = 5,
 				arrivalDate = DateTime.Now
 			});
@@ -99,7 +97,7 @@ namespace WMMS.Tests
 		private async Task AddMarketStock(int quantity)
 		{
 			using var context = factory.CreateContext();
-			context.Add(new MarketInventory { MarketId = marketId, ProductId = productId, ProductName = "Milk", ProductQuantity = quantity });
+			context.Add(new MarketInventory { MarketId = marketId, ProductId = productId, ProductQuantity = quantity });
 			await context.SaveChangesAsync();
 		}
 
