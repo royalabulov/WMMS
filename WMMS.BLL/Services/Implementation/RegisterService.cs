@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using WMMS.BLL.Model.DTO_s.RegisterDTO_s;
 using WMMS.BLL.Model.GenericResponseApi;
 using WMMS.BLL.Services.Interface;
+using WMMS.Domain.Constants;
 using WMMS.Domain.Entities;
 
 namespace WMMS.BLL.Services.Implementation
@@ -44,7 +45,7 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
-			var addToRoleResult = await userManager.AddToRoleAsync(mapping, "Manager");
+			var addToRoleResult = await userManager.AddToRoleAsync(mapping, RoleNames.Manager);
 			if (!addToRoleResult.Succeeded)
 			{
 				await userManager.DeleteAsync(mapping);
@@ -78,7 +79,7 @@ namespace WMMS.BLL.Services.Implementation
 					return response;
 				}
 
-				var addToRoleResult = await userManager.AddToRoleAsync(mapping, "WareHouse");
+				var addToRoleResult = await userManager.AddToRoleAsync(mapping, RoleNames.WareHouse);
 				if (!addToRoleResult.Succeeded)
 				{
 					await userManager.DeleteAsync(mapping);

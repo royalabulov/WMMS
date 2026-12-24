@@ -24,6 +24,7 @@ namespace WMMS.BLL
 			services.AddScoped<IMarketInventoryService, MarketInventoryService>();
 			services.AddScoped<ILoginService, LoginService>();
 			services.AddScoped<ITokenService, TokenService>();
+			services.AddScoped<IRoleSeedService, RoleSeedService>();
 			services.AddScoped<IUnitOfWork, UnitOfWork>();
 		} 
 	}

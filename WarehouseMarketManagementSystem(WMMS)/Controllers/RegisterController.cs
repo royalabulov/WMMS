@@ -1,11 +1,14 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using WMMS.BLL.Model.DTO_s.RegisterDTO_s;
 using WMMS.BLL.Services.Interface;
+using WMMS.Domain.Constants;
 
 namespace WarehouseMarketManagementSystem_WMMS_.Controllers
 {
 	[Route("api/[controller]/[action]")]
 	[ApiController]
+	[Authorize(Roles = RoleNames.Admin)]
 	public class RegisterController : ControllerBase
 	{
 		private readonly IRegisterService registerService;

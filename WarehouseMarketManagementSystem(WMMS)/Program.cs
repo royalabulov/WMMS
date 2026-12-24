@@ -5,6 +5,7 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 using WMMS.BLL.Model.Exception;
 using WMMS.BLL;
+using WMMS.BLL.Services.Interface;
 using WMMS.DAL;
 using WMMS.DAL.Context;
 using WMMS.Domain.Entities;
@@ -116,6 +117,11 @@ services.AddAuthentication(options =>
 
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+	await scope.ServiceProvider.GetRequiredService<IRoleSeedService>().SeedAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
