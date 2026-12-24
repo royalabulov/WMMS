@@ -77,6 +77,19 @@ namespace WMMS.Tests
 			Assert.Equal(HttpStatusCode.OK, (await Login(NewPassword)).StatusCode);
 		}
 
+		[Fact]
+		public async Task GuessesSentTogetherAreAllCounted()
+		{
+			await using var sqlFactory = new SqlServerApiFactory();
+			var sqlClient = sqlFactory.CreateClient();
+
+			await Task.WhenAll(Enumerable.Range(0, 20).Select(i =>
+				sqlClient.PostAsJsonAsync("/api/Login/Login", new LoginCreateDTO { Email = ApiFactory.AdminEmail, Password = $"{WrongPassword}{i}" })));
+
+			using var context = sqlFactory.CreateContext();
+			Assert.NotNull((await context.Users.SingleAsync()).LockoutEnd);
+		}
+
 		// Otherwise the answer would show which emails have an account.
 		[Fact]
 		public async Task LockedAndUnknownAccountsGetTheSameLoginAnswer()

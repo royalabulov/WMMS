@@ -38,6 +38,28 @@ namespace WMMS.Tests
 			Assert.Equal(HttpStatusCode.Unauthorized, refresh.StatusCode);
 		}
 
+		[Theory]
+		[InlineData("New-Password-1!", HttpStatusCode.OK, HttpStatusCode.Unauthorized)]
+		[InlineData("weak", HttpStatusCode.BadRequest, HttpStatusCode.OK)]
+		public async Task ChangingThePasswordRevokesTheRefreshToken(string newPassword, HttpStatusCode resetStatus, HttpStatusCode refreshStatus)
+		{
+			using var factory = new ApiFactory();
+			var client = factory.CreateClient();
+			var tokens = await Login(client);
+
+			var reset = await client.PostAsJsonAsync("/api/Login/PasswordReset", new PasswordResetDTO
+			{
+				Email = ApiFactory.AdminEmail,
+				CurrentPassword = ApiFactory.AdminPassword,
+				NewPassword = newPassword
+			});
+			Assert.Equal(resetStatus, reset.StatusCode);
+
+			var refresh = await Refresh(client, tokens.RefreshToken);
+
+			Assert.Equal(refreshStatus, refresh.StatusCode);
+		}
+
 		private static async Task<GenerateTokenResponse> Login(HttpClient client)
 		{
 			var response = await client.PostAsJsonAsync("/api/Login/Login", new LoginCreateDTO
