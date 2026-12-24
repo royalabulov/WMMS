@@ -1,10 +1,6 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
-using WMMS.BLL.Model.DTO_s.JwtDTO_s;
-using WMMS.BLL.Model.DTO_s.LoginDTO_s;
-using WMMS.BLL.Model.GenericResponseApi;
 using WMMS.Domain.Entities;
 using Xunit;
 
@@ -80,17 +76,7 @@ namespace WMMS.Tests
 
 		public async Task InitializeAsync()
 		{
-			client = factory.CreateClient();
-
-			var login = await client.PostAsJsonAsync("/api/Login/Login", new LoginCreateDTO
-			{
-				Email = ApiFactory.AdminEmail,
-				Password = ApiFactory.AdminPassword
-			});
-			login.EnsureSuccessStatusCode();
-
-			var body = await login.Content.ReadFromJsonAsync<GenericResponseApi<GenerateTokenResponse>>();
-			client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", body!.Data.Token);
+			client = await factory.CreateSignedInClient();
 
 			using var context = factory.CreateContext();
 			var admin = await context.Users.SingleAsync();
