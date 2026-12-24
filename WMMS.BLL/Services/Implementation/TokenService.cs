@@ -71,5 +71,15 @@ namespace WMMS.BLL.Services.Implementation
 			var randomNumber = RandomNumberGenerator.GetBytes(64);
 			return Convert.ToHexString(randomNumber);
 		}
+
+		public async Task UpdateRefreshToken(string refreshToken, AppUser appUser, DateTime accessTokenData)
+		{
+			if (appUser != null)
+			{
+				appUser.RefreshToken = refreshToken;
+				appUser.ExpireTimeRFT = accessTokenData.AddMinutes(25);
+				await userManager.UpdateAsync(appUser);
+			}
+		}
 	}
 }

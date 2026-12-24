@@ -1,6 +1,4 @@
 ﻿using AutoMapper;
-using Microsoft.AspNetCore.Http;
-using System.Security.Claims;
 using WMMS.BLL.Model.DTO_s.WareHouseDTO_s;
 using WMMS.BLL.Model.GenericResponseApi;
 using WMMS.BLL.Services.Interface;
@@ -13,14 +11,14 @@ namespace WMMS.BLL.Services.Implementation
 	{
 		private readonly IUnitOfWork unitOfWork;
 		private readonly IMapper mapper;
-		private readonly IHttpContextAccessor httpContextAccessor;
+		private readonly ICurrentUserService currentUserService;
 		private readonly IOwnershipService ownershipService;
 
-		public WareHouseService(IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor, IOwnershipService ownershipService)
+		public WareHouseService(IUnitOfWork unitOfWork, IMapper mapper, ICurrentUserService currentUserService, IOwnershipService ownershipService)
 		{
 			this.unitOfWork = unitOfWork;
 			this.mapper = mapper;
-			this.httpContextAccessor = httpContextAccessor;
+			this.currentUserService = currentUserService;
 			this.ownershipService = ownershipService;
 		}
 
@@ -30,7 +28,7 @@ namespace WMMS.BLL.Services.Implementation
 
 			var mapping = mapper.Map<WareHouse>(createWareHouse);
 
-			var currentWareHouse = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+			var currentWareHouse = currentUserService.UserId;
 
 			if (currentWareHouse == null)
 			{
@@ -39,7 +37,7 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
-			mapping.AppUserId = int.Parse(currentWareHouse);
+			mapping.AppUserId = currentWareHouse.Value;
 
 			await unitOfWork.GetRepository<WareHouse>().AddAsync(mapping);
 			await unitOfWork.Commit();

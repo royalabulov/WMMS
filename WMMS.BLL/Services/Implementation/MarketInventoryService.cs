@@ -21,48 +21,6 @@ namespace WMMS.BLL.Services.Implementation
 			this.ownershipService = ownershipService;
 		}
 
-		//Mehsul vay-yoxdu onu yoxluyuram
-		public async Task<MarketInventory> GetMarketInventoryAsync(int marketId, int productId)
-		{
-			return await unitOfWork.GetRepository<MarketInventory>()
-				.FirstOrDefaultAsync(x => x.MarketId == marketId && x.ProductId == productId);
-		}
-
-		//StockTransfer de caqirilacaq method
-		public async Task AddOrUpdateMarketInventoryAsync(StockTransfer stockTransfer)
-		{
-
-			if (stockTransfer.MarketId == 0 || stockTransfer.ProductId == 0 || stockTransfer.Quantity <= 0)
-			{
-				throw new ArgumentException("MarketId, ProductId and Quantity must be provided and valid.");
-			}
-
-			var marketinventory = await GetMarketInventoryAsync(stockTransfer.MarketId, stockTransfer.ProductId);
-
-			if (marketinventory != null)
-			{
-				marketinventory.ProductQuantity += stockTransfer.Quantity;
-				marketinventory.ArrivalDate = stockTransfer.TransferDate;
-
-				unitOfWork.GetRepository<MarketInventory>().UpdateAsync(marketinventory);
-			}
-			else
-			{
-				var mapping = mapper.Map<MarketInventory>(stockTransfer);
-
-				if (mapping.MarketId == 0 || mapping.ProductId == 0 || mapping.ProductQuantity <= 0)
-				{
-					throw new ArgumentException("Invalid data when mapping to MarketInventory.");
-				}
-
-				await unitOfWork.GetRepository<MarketInventory>().AddAsync(mapping);
-
-			}
-			await unitOfWork.Commit();
-
-		}
-
-
 		public async Task<GenericResponseApi<List<GetAllMarketProductDTO>>> AllMarketProduct(int marketId)
 		{
 			var response = new GenericResponseApi<List<GetAllMarketProductDTO>>();

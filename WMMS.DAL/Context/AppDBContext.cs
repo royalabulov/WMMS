@@ -24,6 +24,14 @@ namespace WMMS.DAL.Context
 			   .Property(m => m.ProductPrice)
 			   .HasColumnType("decimal(18,4)");
 
+			modelBuilder.Entity<MarketInventory>()
+			   .Property(m => m.ProductQuantity)
+			   .HasField("quantity");
+
+			modelBuilder.Entity<WareHouseInventory>()
+			   .Property(w => w.WareHouseQuantity)
+			   .HasField("quantity");
+
 
 			modelBuilder.Entity<MarketInventory>()
 				.HasOne(s => s.Product)

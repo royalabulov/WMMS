@@ -2,8 +2,6 @@
 using WMMS.BLL.Mappers;
 using WMMS.BLL.Services.Implementation;
 using WMMS.BLL.Services.Interface;
-using WMMS.DAL.UnitOfWorkImplmentation;
-using WMMS.Domain.UnitOfWorkInterface;
 
 namespace WMMS.BLL
 {
@@ -17,6 +15,8 @@ namespace WMMS.BLL
 			services.AddScoped<IMarketService, MarketService>();
 			services.AddScoped<IProductService, ProductService>();
 			services.AddScoped<IRegisterService, RegisterService>();
+			services.AddScoped<IUserService, UserService>();
+			services.AddScoped<IUserRoleService, UserRoleService>();
 			services.AddScoped<ISaleService, SaleService>();
 			services.AddScoped<IStockTransferService, StockTransferService>();
 			services.AddScoped<IWareHouseService, WareHouseService>();
@@ -26,7 +26,8 @@ namespace WMMS.BLL
 			services.AddScoped<ITokenService, TokenService>();
 			services.AddScoped<IRoleSeedService, RoleSeedService>();
 			services.AddScoped<IOwnershipService, OwnershipService>();
-			services.AddScoped<IUnitOfWork, UnitOfWork>();
+			services.AddScoped<ICurrentUserService, CurrentUserService>();
+			services.AddScoped<IStockMovementService, StockMovementService>();
 		} 
 	}
 }

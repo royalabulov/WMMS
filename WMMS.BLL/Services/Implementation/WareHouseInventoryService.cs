@@ -44,7 +44,7 @@ namespace WMMS.BLL.Services.Implementation
 
 			if (existingProduct != null)
 			{
-				existingProduct.WareHouseQuantity += mapping.WareHouseQuantity;
+				existingProduct.Increase(mapping.WareHouseQuantity);
 				existingProduct.ArrivalDate = mapping.ArrivalDate;
 
 				unitOfWork.GetRepository<WareHouseInventory>().UpdateAsync(existingProduct);

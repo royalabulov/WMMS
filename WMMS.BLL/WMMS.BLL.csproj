@@ -25,7 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\WMMS.DAL\WMMS.DAL.csproj" />
+    <ProjectReference Include="..\WMMS.Domain\WMMS.Domain.csproj" />
   </ItemGroup>
 
 </Project>

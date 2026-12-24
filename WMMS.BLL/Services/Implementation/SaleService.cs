@@ -59,7 +59,7 @@ namespace WMMS.BLL.Services.Implementation
 					.GetRepository<MarketInventory>()
 					.FirstOrDefaultAsync(x => x.MarketId == createSaleDto.MarketId && x.ProductId == products.ProductId);
 
-				if (marketInventory == null || marketInventory.ProductQuantity < products.Quantity)
+				if (marketInventory == null || !marketInventory.HasEnough(products.Quantity))
 				{
 					response.Failure("Not enough quantity for product ");
 					return response;
@@ -73,7 +73,7 @@ namespace WMMS.BLL.Services.Implementation
 
 				await unitOfWork.GetRepository<Sale>().AddAsync(mapping);
 
-				marketInventory.ProductQuantity -= products.Quantity;
+				marketInventory.Decrease(products.Quantity);
 				unitOfWork.GetRepository<MarketInventory>().UpdateAsync(marketInventory);
 
 			}

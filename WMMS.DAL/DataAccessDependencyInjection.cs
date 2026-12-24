@@ -3,7 +3,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WMMS.DAL.Context;
 using WMMS.DAL.Repositories.EntityRepository;
+using WMMS.DAL.UnitOfWorkImplmentation;
 using WMMS.Domain.RepositoryInterface;
+using WMMS.Domain.UnitOfWorkInterface;
 
 namespace WMMS.DAL
 {
@@ -23,6 +25,7 @@ namespace WMMS.DAL
 			services.AddScoped<IWareHouseInventoryRepository,WareHouseInventoryRepository>();
 			services.AddScoped<IWareHouseRepository, WareHouseRepository>();
 			services.AddScoped<IMarketInventoryRepository, MarketInventoryRepository>();
+			services.AddScoped<IUnitOfWork, UnitOfWork>();
 		}
 
 

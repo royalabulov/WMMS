@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
+﻿using Microsoft.EntityFrameworkCore;
 using WMMS.BLL.Services.Interface;
 using WMMS.Domain.Constants;
 using WMMS.Domain.Entities;
@@ -11,12 +9,12 @@ namespace WMMS.BLL.Services.Implementation
 	public class OwnershipService : IOwnershipService
 	{
 		private readonly IUnitOfWork unitOfWork;
-		private readonly IHttpContextAccessor httpContextAccessor;
+		private readonly ICurrentUserService currentUserService;
 
-		public OwnershipService(IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor)
+		public OwnershipService(IUnitOfWork unitOfWork, ICurrentUserService currentUserService)
 		{
 			this.unitOfWork = unitOfWork;
-			this.httpContextAccessor = httpContextAccessor;
+			this.currentUserService = currentUserService;
 		}
 
 		public async Task<bool> CanAccessMarket(int marketId)
@@ -26,7 +24,7 @@ namespace WMMS.BLL.Services.Implementation
 				return true;
 			}
 
-			var userId = GetUserId();
+			var userId = currentUserService.UserId;
 
 			return userId != null && await unitOfWork
 				.GetRepository<Market>()
@@ -41,7 +39,7 @@ namespace WMMS.BLL.Services.Implementation
 				return true;
 			}
 
-			var userId = GetUserId();
+			var userId = currentUserService.UserId;
 
 			return userId != null && await unitOfWork
 				.GetRepository<WareHouse>()
@@ -64,14 +62,7 @@ namespace WMMS.BLL.Services.Implementation
 
 		private bool IsAdmin()
 		{
-			return httpContextAccessor.HttpContext?.User.IsInRole(RoleNames.Admin) == true;
-		}
-
-		private int? GetUserId()
-		{
-			var userId = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-			return int.TryParse(userId, out var id) ? id : null;
+			return currentUserService.IsInRole(RoleNames.Admin);
 		}
 	}
 }

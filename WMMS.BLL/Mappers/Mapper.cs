@@ -87,13 +87,6 @@ namespace WMMS.BLL.Mappers
 
 
 
-			CreateMap<StockTransfer, MarketInventory>()
-			   .ForMember(dest => dest.MarketId, opt => opt.MapFrom(src => src.MarketId))
-			   .ForMember(dest => dest.ProductId, opt => opt.MapFrom(src => src.ProductId))
-			   .ForMember(dest => dest.ProductQuantity, opt => opt.MapFrom(src => src.Quantity))
-			   .ForMember(dest => dest.ArrivalDate, opt => opt.MapFrom(src => src.TransferDate));
-
-
 			CreateMap<StockTransfer, GetWareHouseTransferDTO>()
 			   .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Product.ProductName))
 			   .ForMember(dest => dest.TransferDate, opt => opt.MapFrom(src => src.TransferDate));
