@@ -100,7 +100,7 @@ namespace WMMS.BLL.Mappers
 
 			//MarketInventory
 			CreateMap<MarketInventory, GetAllMarketProductDTO>()
-		  .ForMember(dest => dest.ProductPrice, opt => opt.MapFrom(src => src.Product.Price));
+		  .ForMember(dest => dest.ProductPrice, opt => opt.MapFrom(src => src.GetSalePrice(src.Product)));
 
 			CreateMap<MarketInventory, UpdateMarketProductDTO>().ReverseMap();
 

@@ -67,7 +67,7 @@ namespace WMMS.BLL.Services.Implementation
 
 				var mapping = mapper.Map<Sale>(products);
 				mapping.MarketId = createSaleDto.MarketId;
-				mapping.TotalPrice = products.Quantity * product.Price;
+				mapping.TotalPrice = products.Quantity * marketInventory.GetSalePrice(product);
 				mapping.SaleDate = createSaleDto.SaleDate;
 
 

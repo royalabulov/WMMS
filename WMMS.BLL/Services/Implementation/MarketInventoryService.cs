@@ -84,6 +84,12 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			if (updateMarketProductDTO.ProductPrice < 0)
+			{
+				response.Failure("Price cannot be negative", 400);
+				return response;
+			}
+
 			var getProductId = await unitOfWork
 				.GetRepository<MarketInventory>()
 				.FirstOrDefaultAsync(x => x.MarketId == updateMarketProductDTO.MarketId && x.ProductId == updateMarketProductDTO.ProductId);
@@ -95,6 +101,15 @@ namespace WMMS.BLL.Services.Implementation
 			}
 
 			var mapping = mapper.Map(updateMarketProductDTO, getProductId);
+
+			var product = await unitOfWork.GetRepository<Product>().FirstOrDefaultAsync(x => x.Id == mapping.ProductId);
+
+			// The stock list shows the catalogue price when the market has none.
+			// Saving it as the market's own price would stop it following the catalogue.
+			if (mapping.ProductPrice == product.Price)
+			{
+				mapping.ProductPrice = 0;
+			}
 
 			unitOfWork.GetRepository<MarketInventory>().UpdateAsync(mapping);
 			await unitOfWork.Commit();
