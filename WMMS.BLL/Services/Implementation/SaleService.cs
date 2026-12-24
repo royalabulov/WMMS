@@ -41,6 +41,12 @@ namespace WMMS.BLL.Services.Implementation
 
 			foreach (var products in createSaleDto.Products)
 			{
+				if (products.Quantity <= 0)
+				{
+					response.Failure("Quantity must be greater than zero", 400);
+					return response;
+				}
+
 				var product = await unitOfWork.GetRepository<Product>().FirstOrDefaultAsync(x => x.Id == products.ProductId);
 
 				if (product == null)
@@ -61,7 +67,7 @@ namespace WMMS.BLL.Services.Implementation
 
 				var mapping = mapper.Map<Sale>(products);
 				mapping.MarketId = createSaleDto.MarketId;
-				mapping.TotalPrice = products.Quantity * products.PricePerUnit;
+				mapping.TotalPrice = products.Quantity * product.Price;
 				mapping.SaleDate = createSaleDto.SaleDate;
 
 

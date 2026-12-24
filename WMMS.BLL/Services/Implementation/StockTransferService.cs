@@ -184,6 +184,29 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			var wareHouseInventory = await unitOfWork
+				.GetRepository<WareHouseInventory>()
+				.FirstOrDefaultAsync(x => x.ProductId == stockTransfer.ProductId && x.WareHouseId == stockTransfer.WareHouseId);
+
+			if (wareHouseInventory == null)
+			{
+				response.Failure("Warehouse inventory not found.", 404);
+				return response;
+			}
+
+			var marketInventory = await marketInventoryService.GetMarketInventoryAsync(stockTransfer.MarketId, stockTransfer.ProductId);
+
+			if (marketInventory == null || marketInventory.ProductQuantity < stockTransfer.Quantity)
+			{
+				response.Failure("Not enough products in market to return.", 400);
+				return response;
+			}
+
+			wareHouseInventory.WareHouseQuantity += stockTransfer.Quantity;
+			marketInventory.ProductQuantity -= stockTransfer.Quantity;
+
+			unitOfWork.GetRepository<WareHouseInventory>().UpdateAsync(wareHouseInventory);
+			unitOfWork.GetRepository<MarketInventory>().UpdateAsync(marketInventory);
 			unitOfWork.GetRepository<StockTransfer>().DeleteAsync(stockTransfer);
 
 			await unitOfWork.Commit();
@@ -209,6 +232,12 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			if (updateStockTransfer.Quantity <= 0)
+			{
+				response.Failure("Quantity must be greater than zero", 400);
+				return response;
+			}
+
 			int oldQuantity = stockTransfer.Quantity;
 			int newQuantity = updateStockTransfer.Quantity;
 
@@ -227,10 +256,26 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			var marketInventory = await marketInventoryService.GetMarketInventoryAsync(stockTransfer.MarketId, stockTransfer.ProductId);
+
+			if (marketInventory == null && newQuantity != oldQuantity)
+			{
+				response.Failure("Market inventory not found.", 404);
+				return response;
+			}
+
 			if (newQuantity < oldQuantity)
 			{
+				if (marketInventory.ProductQuantity < (oldQuantity - newQuantity))
+				{
+					response.Failure("Not enough products in market to return.", 400);
+					return response;
+				}
+
 				// Miqdar azalıbsa, WarehouseInventory-ə həmin miqdarı geri qaytarırıq
 				wareHouseInventory.WareHouseQuantity += (oldQuantity - newQuantity); // Yəni, fərq qədər geri qaytarılır
+				marketInventory.ProductQuantity -= (oldQuantity - newQuantity);
+				unitOfWork.GetRepository<MarketInventory>().UpdateAsync(marketInventory);
 			}
 			else if (newQuantity > oldQuantity)
 			{
@@ -240,6 +285,8 @@ namespace WMMS.BLL.Services.Implementation
 					return response;
 				}
 				wareHouseInventory.WareHouseQuantity -= (newQuantity - oldQuantity);
+				marketInventory.ProductQuantity += (newQuantity - oldQuantity);
+				unitOfWork.GetRepository<MarketInventory>().UpdateAsync(marketInventory);
 			}
 
 
