@@ -58,6 +58,22 @@ namespace WMMS.Tests
 		}
 
 		[Fact]
+		public async Task StockUpdateWithTheListedPriceKeepsFollowingTheCatalogue()
+		{
+			await AssertStatus(HttpStatusCode.OK, SetMarketPrice(await ListedPrice()));
+
+			using (var context = factory.CreateContext())
+			{
+				(await context.Products.SingleAsync()).Price = 3;
+				await context.SaveChangesAsync();
+			}
+
+			Assert.Equal(3, await ListedPrice());
+			await Sell(1);
+			Assert.Equal(3, await ReportedTotal());
+		}
+
+		[Fact]
 		public async Task NegativeMarketPriceIsRejected()
 		{
 			await AssertStatus(HttpStatusCode.BadRequest, SetMarketPrice(-1));
