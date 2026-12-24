@@ -92,6 +92,7 @@ namespace WMMS.BLL.Services.Implementation
 			var sales = await unitOfWork
 				.GetRepository<Sale>()
 				.GetAsQueryable()
+				.Include(x => x.Product)
 				.Where(x => x.MarketId == marketId && x.SaleDate.Date >= startDate.Value.Date && x.SaleDate.Date <= endDate.Value.Date)
 				.ToListAsync();
 
@@ -106,25 +107,22 @@ namespace WMMS.BLL.Services.Implementation
 				.Select(x => new GetSaleSummaryResponseDTO
 				{
 					Month = x.Key,
-					DailySales = x.GroupBy(x => x.SaleDate.Date).Select(x => new GetSaleDTO
+					DailySales = x.GroupBy(x => new { x.SaleDate.Date, x.ProductId }).Select(x => new GetSaleDTO
 					{
-						SaleDate = x.Key,
+						SaleDate = x.Key.Date,
 						ProductName = x.First().Product.ProductName,
 						Quantity = x.Sum(x => x.Quantity),
-						TotalPrice = x.Sum(x => x.Quantity * x.TotalPrice)
+						TotalPrice = x.Sum(x => x.TotalPrice)
 
-					}).OrderBy(x => x.SaleDate).ToList()
+					}).OrderBy(x => x.SaleDate).ThenBy(x => x.ProductName).ToList()
 
 			}).ToList();
 
 
-			var totalQuantity = summarySales.Sum(x => x.DailySales.Sum(s => s.Quantity));
-			var totalPrice = summarySales.Sum(x => x.DailySales.Sum(s => s.TotalPrice));
-
 			foreach (var month in summarySales)
 			{
-				month.TotalQuantity = totalQuantity;
-				month.TotalPrice = totalPrice;
+				month.TotalQuantity = month.DailySales.Sum(s => s.Quantity);
+				month.TotalPrice = month.DailySales.Sum(s => s.TotalPrice);
 			}
 
 

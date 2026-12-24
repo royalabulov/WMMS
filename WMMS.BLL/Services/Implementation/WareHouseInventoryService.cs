@@ -70,6 +70,12 @@ namespace WMMS.BLL.Services.Implementation
 				.GetRepository<WareHouseInventory>()
 				.FirstOrDefaultAsync(x => x.ProductId == ProductId && x.WareHouseId == WareHouseId);
 
+			if (getProductId == null)
+			{
+				response.Failure("Product not found", 404);
+				return response;
+			}
+
 			unitOfWork.GetRepository<WareHouseInventory>().DeleteAsync(getProductId);
 
 			await unitOfWork.Commit();

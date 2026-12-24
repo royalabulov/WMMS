@@ -57,6 +57,10 @@ namespace WMMS.BLL.Services.Implementation
 
 					response.Success(token);
 				}
+				else
+				{
+					response.Failure("Invalid or expired refresh token", 401);
+				}
 			}
 			catch (Exception ex)
 			{
@@ -70,6 +74,12 @@ namespace WMMS.BLL.Services.Implementation
 		{
 			var response = new GenericResponseApi<GenerateTokenResponse>();
 			var user = await userManager.FindByNameAsync(login.Email);
+
+			if (user == null)
+			{
+				response.Failure("Invalid login attempt.", 401);
+				return response;
+			}
 
 			SignInResult result = await signInManager.CheckPasswordSignInAsync(user, login.Password, false);
 
@@ -96,23 +106,21 @@ namespace WMMS.BLL.Services.Implementation
 
 			AppUser user = await userManager.FindByEmailAsync(passwordReset.Email);
 
-			try
+			if (user == null)
 			{
-				if (user != null)
-				{
-					var data = userManager.ChangePasswordAsync(user, passwordReset.CurrentPassword, passwordReset.NewPassword);
-
-					if (data != null)
-					{
-						return response;
-					}
-				}
-			}
-			catch (Exception ex)
-			{
-				response.Failure($"Password not renewed: {ex.Message}");
+				response.Failure("User not found", 404);
 				return response;
 			}
+
+			var result = await userManager.ChangePasswordAsync(user, passwordReset.CurrentPassword, passwordReset.NewPassword);
+
+			if (!result.Succeeded)
+			{
+				response.Failure(result.Errors.Select(x => x.Description).ToList(), 400);
+				return response;
+			}
+
+			response.Success(true);
 			return response;
 		}
 	}
