@@ -10,6 +10,9 @@ namespace WMMS.BLL.Services.Implementation
 {
 	public class LoginService : ILoginService
 	{
+		// The same for unknown and locked accounts, so it does not show which emails exist.
+		private const string LoginFailed = "Invalid login attempt. Too many failed attempts lock the account for a while.";
+
 		private readonly SignInManager<AppUser> signInManager;
 		private readonly ITokenService tokenService;
 		private readonly UserManager<AppUser> userManager;
@@ -83,11 +86,11 @@ namespace WMMS.BLL.Services.Implementation
 
 			if (user == null)
 			{
-				response.Failure("Invalid login attempt.", 401);
+				response.Failure(LoginFailed, 401);
 				return response;
 			}
 
-			SignInResult result = await signInManager.CheckPasswordSignInAsync(user, login.Password, false);
+			SignInResult result = await signInManager.CheckPasswordSignInAsync(user, login.Password, lockoutOnFailure: true);
 
 			if (result.Succeeded)
 			{
@@ -100,7 +103,7 @@ namespace WMMS.BLL.Services.Implementation
 			}
 			else
 			{
-				response.Failure("Invalid login attempt.", 401);
+				response.Failure(LoginFailed, 401);
 				return response;
 			}
 		}
@@ -115,6 +118,15 @@ namespace WMMS.BLL.Services.Implementation
 			if (user == null)
 			{
 				response.Failure("User not found", 404);
+				return response;
+			}
+
+			// ChangePasswordAsync ignores the lockout, so without this check passwords could be guessed here.
+			var passwordCheck = await signInManager.CheckPasswordSignInAsync(user, passwordReset.CurrentPassword, lockoutOnFailure: true);
+
+			if (!passwordCheck.Succeeded)
+			{
+				response.Failure("Incorrect password. Too many failed attempts lock the account for a while.", 400);
 				return response;
 			}
 

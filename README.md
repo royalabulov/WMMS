@@ -16,6 +16,7 @@ Built with **ASP.NET Core 10**, **EF Core 10**, **SQL Server** and **ASP.NET Cor
 - **Sales** with several products per request. Each sale reduces the market's stock and uses the market's own price, or the catalogue price if the market has not set one. Expired products cannot be sold.
 - **Sales report** for a date range, grouped by month, day and product.
 - **JWT authentication** with refresh tokens, which are revoked on logout.
+- **Login lockout**: five wrong passwords in a row lock the account for 15 minutes. Wrong passwords sent when changing a password count too.
 - **Role and ownership checks**: a user needs the right role and can only work with their own warehouse or market. Admins can access everything.
 
 ## How it works
@@ -129,6 +130,7 @@ dotnet test WMMS.Tests
 The tests start the real API. They cover:
 
 - refresh token handling on logout, and the startup check for the JWT secret (in-memory database)
+- locking an account after repeated wrong passwords (in-memory database)
 - which roles may call each endpoint; adding an endpoint without listing its roles fails a test (in-memory database)
 - users reaching only their own warehouse, market, stock, transfers and sales (temporary SQL Server database)
 - simultaneous sales, transfers and stock entries (temporary SQL Server database)

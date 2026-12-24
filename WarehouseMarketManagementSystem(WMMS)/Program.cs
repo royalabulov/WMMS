@@ -41,7 +41,8 @@ services.AddControllers(opt => opt.Filters.Add<GlobalExceptionHandler>());
 
 services.AddIdentity<AppUser, AppRole>(op =>
 {
-
+	op.Lockout.MaxFailedAccessAttempts = 5;
+	op.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
 }).AddEntityFrameworkStores<AppDBContext>().AddDefaultTokenProviders();
 
 
