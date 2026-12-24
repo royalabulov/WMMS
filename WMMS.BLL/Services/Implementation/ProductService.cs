@@ -22,6 +22,12 @@ namespace WMMS.BLL.Services.Implementation
 		{
 			var response = new GenericResponseApi<bool>();
 
+			if (createProductDto.Price < 0)
+			{
+				response.Failure("Price cannot be negative", 400);
+				return response;
+			}
+
 			try
 			{
 				var mapping = mapper.Map<Product>(createProductDto);
@@ -77,6 +83,12 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<bool>> UpdateProduct(UpdateProductDTO updateProduct)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (updateProduct.Price < 0)
+			{
+				response.Failure("Price cannot be negative", 400);
+				return response;
+			}
 
 			var getProductId = await unitOfWork.GetRepository<Product>().GetById(updateProduct.Id);
 			if (getProductId == null)

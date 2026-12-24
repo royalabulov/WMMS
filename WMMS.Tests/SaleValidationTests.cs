@@ -58,6 +58,18 @@ namespace WMMS.Tests
 		}
 
 		[Fact]
+		public async Task SaleNeedsADate()
+		{
+			var milk = await AddProduct("Milk", Today.AddDays(7));
+
+			await AssertRejected(client.PostAsJsonAsync("/api/Sale/CreateSale", new
+			{
+				marketId,
+				products = new[] { new { productId = milk, productName = "Milk", quantity = 1 } }
+			}));
+		}
+
+		[Fact]
 		public async Task SaleNeedsAtLeastOneProduct()
 		{
 			await AssertRejected(Sell(Today));

@@ -37,6 +37,12 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			if (createSaleDto.SaleDate == default)
+			{
+				response.Failure("A sale needs a date", 400);
+				return response;
+			}
+
 			var market = await unitOfWork.GetRepository<Market>().FirstOrDefaultAsync(x => x.Id == createSaleDto.MarketId);
 
 			if (market == null)
