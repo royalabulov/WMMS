@@ -33,6 +33,14 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			var appUser = await userManager.GetUserAsync(user);
+
+			if (appUser != null && !await tokenService.RevokeRefreshToken(appUser))
+			{
+				response.Failure("Logout failed. Please try again.", 500);
+				return response;
+			}
+
 			await signInManager.SignOutAsync();
 			response.Success(true);
 

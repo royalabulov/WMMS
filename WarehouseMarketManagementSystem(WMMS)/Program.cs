@@ -17,6 +17,14 @@ var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
 var Configuration = builder.Configuration;
 
+var jwtSecret = Configuration["AppSettings:Secret"];
+
+// HMAC-SHA256 needs a key of at least 32 bytes.
+if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+{
+	throw new InvalidOperationException("AppSettings:Secret is missing or shorter than 32 bytes. Set it with user secrets or the AppSettings__Secret environment variable.");
+}
+
 services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 services.AddEndpointsApiExplorer();
@@ -105,7 +113,7 @@ services.AddAuthentication(options =>
 	{
 		ValidIssuer = Configuration["AppSettings:ValidIssuer"],
 		ValidAudience = Configuration["AppSettings:ValidAudience"],
-		IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["AppSettings:Secret"])),
+		IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
 		ValidateIssuer = true,
 		ValidateAudience = true,
 		ValidateLifetime = true,

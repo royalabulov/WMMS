@@ -81,5 +81,14 @@ namespace WMMS.BLL.Services.Implementation
 				await userManager.UpdateAsync(appUser);
 			}
 		}
+
+		public async Task<bool> RevokeRefreshToken(AppUser appUser)
+		{
+			appUser.RefreshToken = null;
+			appUser.ExpireTimeRFT = null;
+
+			var result = await userManager.UpdateAsync(appUser);
+			return result.Succeeded;
+		}
 	}
 }
