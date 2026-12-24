@@ -9,6 +9,7 @@ Built with **ASP.NET Core 8**, **EF Core 8**, **SQL Server** and **ASP.NET Core 
 ## Features
 
 - **Stock tracking** for each warehouse and market. Quantities can never go below zero.
+- **Safe simultaneous requests**: if two requests change the same stock at once, only one succeeds. The other gets `409 Conflict` and can be retried.
 - **Transfers** from a warehouse to its market. Changing or deleting a transfer moves the stock back accordingly.
 - **Sales** with several products per request. Each sale reduces the market's stock.
 - **Sales report** for a date range, grouped by month, day and product.
@@ -46,6 +47,7 @@ flowchart TD
 - The business layer depends on interfaces in `WMMS.Domain`, not on EF Core repositories in `WMMS.DAL`.
 - Services save through a **unit of work**, so a transfer and both stock changes are committed together.
 - `Inventory` is the shared base class for warehouse and market stock. It is the one place that enforces the non-negative rule.
+- Each stock row has a SQL Server `rowversion`, and a unique index allows one row per product in each market and warehouse. The unit of work turns a rejected save into a `409 Conflict`.
 - `OwnershipService` decides whether the current user may access a given warehouse or market.
 
 ## Getting started
@@ -122,10 +124,14 @@ Service responses share one shape:
 dotnet test WMMS.Tests
 ```
 
-The tests start the real API with an in-memory database. They cover refresh token handling on logout and the startup check for the JWT secret.
+The tests start the real API. They cover:
+
+- refresh token handling on logout, and the startup check for the JWT secret (in-memory database)
+- simultaneous sales, transfers and stock entries (a temporary SQL Server database, deleted afterwards)
+
+The second group uses LocalDB by default. To use another server, set `WMMS_TEST_SQL` to its connection string.
 
 ## Known limitations
 
-- Two sales or transfers of the same product at the same moment can produce a wrong stock level, because inventory rows have no concurrency check yet.
 - List endpoints are not paginated.
-- Tests do not cover sales and transfers yet.
+- Sales and transfers are only tested for simultaneous requests. Role and ownership rules have no tests yet.

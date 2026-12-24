@@ -21,6 +21,11 @@ namespace WMMS.Tests
 			this.jwtSecret = jwtSecret;
 		}
 
+		protected virtual void ConfigureDatabase(DbContextOptionsBuilder options)
+		{
+			options.UseInMemoryDatabase(databaseName);
+		}
+
 		protected override void ConfigureWebHost(IWebHostBuilder builder)
 		{
 			builder.UseSetting("AppSettings:Secret", jwtSecret);
@@ -30,7 +35,7 @@ namespace WMMS.Tests
 			builder.ConfigureServices(services =>
 			{
 				services.RemoveAll<DbContextOptions<AppDBContext>>();
-				services.AddDbContext<AppDBContext>(opt => opt.UseInMemoryDatabase(databaseName));
+				services.AddDbContext<AppDBContext>(ConfigureDatabase);
 			});
 		}
 	}

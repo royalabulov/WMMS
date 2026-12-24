@@ -4,6 +4,7 @@ using WMMS.BLL.Model.DTO_s.StockTransferDTO_s;
 using WMMS.BLL.Model.GenericResponseApi;
 using WMMS.BLL.Services.Interface;
 using WMMS.Domain.Entities;
+using WMMS.Domain.Exceptions;
 using WMMS.Domain.UnitOfWorkInterface;
 
 namespace WMMS.BLL.Services.Implementation
@@ -60,7 +61,7 @@ namespace WMMS.BLL.Services.Implementation
 				response.Success(true);
 				return response;
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (ex is not StockConflictException)
 			{
 				// Xəta baş verdikdə, müvafiq olaraq cavab qaytarırıq
 				response.Failure($"An error occurred: {ex.Message}", 500);

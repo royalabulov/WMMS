@@ -1,6 +1,9 @@
-﻿using WMMS.DAL.Context;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using WMMS.DAL.Context;
 using WMMS.DAL.Repositories;
 using WMMS.Domain.Entities;
+using WMMS.Domain.Exceptions;
 using WMMS.Domain.RepositoryInterface;
 using WMMS.Domain.UnitOfWorkInterface;
 
@@ -20,7 +23,26 @@ namespace WMMS.DAL.UnitOfWorkImplmentation
 
 		public async Task<int> Commit()
 		{
-			return await context.SaveChangesAsync();
+			try
+			{
+				return await context.SaveChangesAsync();
+			}
+			catch (DbUpdateException ex) when (IsStockConflict(ex))
+			{
+				throw new StockConflictException(ex);
+			}
+		}
+
+		private static bool IsStockConflict(DbUpdateException exception)
+		{
+			if (!exception.Entries.Any(x => x.Entity is Inventory))
+			{
+				return false;
+			}
+
+			// 2601 and 2627: SQL Server rejected a duplicate row
+			return exception is DbUpdateConcurrencyException
+				|| exception.InnerException is SqlException { Number: 2601 or 2627 };
 		}
 
 		public void Dispose()
