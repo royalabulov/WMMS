@@ -4,8 +4,8 @@ using WMMS.Domain.Entities;
 
 namespace WMMS.Tests
 {
-	// Holds back stock changes until two requests are ready to save,
-	// so both have read the same stock before either one writes.
+	// Holds back stock changes and deletes until two requests are ready to save,
+	// so both have read the same data before either one writes.
 	public class SaveGate : SaveChangesInterceptor
 	{
 		private TaskCompletionSource? bothReady;
@@ -19,11 +19,11 @@ namespace WMMS.Tests
 
 		public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
 		{
-			var changesStock = eventData.Context!.ChangeTracker
-				.Entries<Inventory>()
-				.Any(x => x.State is EntityState.Added or EntityState.Modified);
+			var isHeldBack = eventData.Context!.ChangeTracker
+				.Entries()
+				.Any(x => x.State == EntityState.Deleted || (x.Entity is Inventory && x.State is EntityState.Added or EntityState.Modified));
 
-			if (bothReady != null && changesStock)
+			if (bothReady != null && isHeldBack)
 			{
 				if (Interlocked.Increment(ref waiting) == 2)
 				{

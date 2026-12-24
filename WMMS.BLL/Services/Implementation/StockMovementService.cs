@@ -22,7 +22,7 @@ namespace WMMS.BLL.Services.Implementation
 
 			if (wareHouseInventory == null || !wareHouseInventory.HasEnough(quantity))
 			{
-				response.Failure("Not enough products in stock.", 404);
+				response.Failure("Not enough products in stock.", 400);
 				return response;
 			}
 

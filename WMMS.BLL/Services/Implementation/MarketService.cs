@@ -26,40 +26,34 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<bool>> CreateMarket(CreateMarketDTO createMarketDTO)
 		{
 			var response = new GenericResponseApi<bool>();
-			try
+
+			var warehouse = await unitOfWork
+			   .GetRepository<WareHouse>()
+			   .GetAsQueryable()
+			   .FirstOrDefaultAsync(x => x.Id == createMarketDTO.WareHouseId);
+
+			if (warehouse == null)
 			{
-				var warehouse = await unitOfWork
-				   .GetRepository<WareHouse>()
-				   .GetAsQueryable()
-				   .FirstOrDefaultAsync(x => x.Id == createMarketDTO.WareHouseId);
-
-				if (warehouse == null)
-				{
-					response.Failure("Bu Warehouse ID ilə əlaqəli bir WareHouse tapılmadı.", 404);
-					return response;
-				}
-
-
-				var mapping = mapper.Map<Market>(createMarketDTO);
-
-				var currentMarket = currentUserService.UserId;
-
-				if (currentMarket == null)
-				{
-					response.Failure("currentMarket not found", 404);
-					return response;
-				}
-
-				mapping.AppUserId = currentMarket.Value;
-
-				await unitOfWork.GetRepository<Market>().AddAsync(mapping);
-				await unitOfWork.Commit();
-				response.Success(true);
+				response.Failure("Bu Warehouse ID ilə əlaqəli bir WareHouse tapılmadı.", 404);
+				return response;
 			}
-			catch (Exception ex)
+
+
+			var mapping = mapper.Map<Market>(createMarketDTO);
+
+			var currentMarket = currentUserService.UserId;
+
+			if (currentMarket == null)
 			{
-				response.Failure($"error {ex.Message}", 500);
+				response.Failure("currentMarket not found", 404);
+				return response;
 			}
+
+			mapping.AppUserId = currentMarket.Value;
+
+			await unitOfWork.GetRepository<Market>().AddAsync(mapping);
+			await unitOfWork.Commit();
+			response.Success(true);
 			return response;
 		}
 

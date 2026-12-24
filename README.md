@@ -109,6 +109,12 @@ Routes follow `/api/{controller}/{action}`. Swagger lists every endpoint with it
 | `StockTransfer` | Transfers from warehouse to market | Admin, WareHouse. Managers can read their market's transfers |
 | `Sale` | Record sales, sales report | Admin, Manager |
 
+Mistakes in a request return a `4xx` status:
+
+- `400`: invalid data, such as a weak password or not enough stock
+- `404`: the record does not exist, or there is nothing to list
+- `409`: the change conflicts with existing data, such as deleting a product that is still in use
+
 Service responses share one shape:
 
 ```json
@@ -134,6 +140,7 @@ The tests start the real API. They cover:
 - which roles may call each endpoint; adding an endpoint without listing its roles fails a test (in-memory database)
 - users reaching only their own warehouse, market, stock, transfers and sales (temporary SQL Server database)
 - simultaneous sales, transfers and stock entries (temporary SQL Server database)
+- mistakes in a request returning `4xx` instead of `500` (temporary SQL Server database)
 - sales using the market's price, and rejecting expired products, short stock and empty sales (temporary SQL Server database)
 
 Temporary databases are deleted afterwards. They use LocalDB by default. To use another server, set `WMMS_TEST_SQL` to its connection string.

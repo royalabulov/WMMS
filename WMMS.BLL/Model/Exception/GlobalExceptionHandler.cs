@@ -24,7 +24,7 @@ namespace WMMS.BLL.Model.Exception
 
 				UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
 
-				StockConflictException => StatusCodes.Status409Conflict,
+				StockConflictException or RecordConflictException => StatusCodes.Status409Conflict,
 
 				_ => StatusCodes.Status500InternalServerError
 			};

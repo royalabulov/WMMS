@@ -43,7 +43,7 @@ namespace WMMS.BLL.Model.GenericResponseApi
 			this.StatusCode = StatusCode;
 		}
 
-		public void Failure(List<string> errors, int StatusCode = 500)
+		public void Failure(List<string> errors, int StatusCode)
 		{
 			IsSuccess = false;
 			Data = default;
@@ -52,7 +52,7 @@ namespace WMMS.BLL.Model.GenericResponseApi
 		}
 
 
-		public void Failure(string errors, int StatusCode = 500)
+		public void Failure(string errors, int StatusCode)
 		{
 			IsSuccess = false;
 			Data = default;

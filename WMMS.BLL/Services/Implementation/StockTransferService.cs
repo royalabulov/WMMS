@@ -4,7 +4,6 @@ using WMMS.BLL.Model.DTO_s.StockTransferDTO_s;
 using WMMS.BLL.Model.GenericResponseApi;
 using WMMS.BLL.Services.Interface;
 using WMMS.Domain.Entities;
-using WMMS.Domain.Exceptions;
 using WMMS.Domain.UnitOfWorkInterface;
 
 namespace WMMS.BLL.Services.Implementation
@@ -40,33 +39,30 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
-			try
+			if (await unitOfWork.GetRepository<Market>().GetById(createStockTransfer.MarketId) == null)
 			{
-				// StockTransfer obyekti yaratmaq
-				var stockTransfer = mapper.Map<StockTransfer>(createStockTransfer);
-
-				var movement = await stockMovementService.MoveToMarket(stockTransfer, stockTransfer.Quantity);
-
-				if (!movement.IsSuccess)
-				{
-					return movement;
-				}
-
-				await unitOfWork.GetRepository<StockTransfer>().AddAsync(stockTransfer);
-
-				// Dəyişiklikləri yaddaşa saxlamaq
-				await unitOfWork.Commit();
-
-				// Müvəffəqiyyətli cavab
-				response.Success(true);
+				response.Failure("Market not found", 404);
 				return response;
 			}
-			catch (Exception ex) when (ex is not StockConflictException)
+
+			// StockTransfer obyekti yaratmaq
+			var stockTransfer = mapper.Map<StockTransfer>(createStockTransfer);
+
+			var movement = await stockMovementService.MoveToMarket(stockTransfer, stockTransfer.Quantity);
+
+			if (!movement.IsSuccess)
 			{
-				// Xəta baş verdikdə, müvafiq olaraq cavab qaytarırıq
-				response.Failure($"An error occurred: {ex.Message}", 500);
-				return response;
+				return movement;
 			}
+
+			await unitOfWork.GetRepository<StockTransfer>().AddAsync(stockTransfer);
+
+			// Dəyişiklikləri yaddaşa saxlamaq
+			await unitOfWork.Commit();
+
+			// Müvəffəqiyyətli cavab
+			response.Success(true);
+			return response;
 
 		}
 
@@ -80,40 +76,32 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
-			try
+			var transfers = await unitOfWork
+				.GetRepository<StockTransfer>()
+				.GetAsQueryable().Include(x => x.Product)
+				.Where(x => x.WareHouseId == wareHouseId)
+				.OrderBy(x => x.TransferDate)
+				.ToListAsync();
+
+			if (!transfers.Any())
 			{
-				var transfers = await unitOfWork
-					.GetRepository<StockTransfer>()
-					.GetAsQueryable().Include(x => x.Product)
-					.Where(x => x.WareHouseId == wareHouseId)
-					.OrderBy(x => x.TransferDate)
-					.ToListAsync();
-
-				if (!transfers.Any())
-				{
-					response.Failure("No transfers found for this product in the specified warehouse.");
-					return response;
-				}
-
-				var result = new List<List<GetWareHouseTransferDTO>>();
-				foreach (var transfer in transfers)
-				{
-					var transferGroup = new List<GetWareHouseTransferDTO>
-					{
-
-					mapper.Map<GetWareHouseTransferDTO>(transfer)
-					};
-
-					result.Add(transferGroup);
-				}
-
-				response.Success(result);
-
+				response.Failure("No transfers found for this warehouse.", 404);
+				return response;
 			}
-			catch (Exception ex)
+
+			var result = new List<List<GetWareHouseTransferDTO>>();
+			foreach (var transfer in transfers)
 			{
-				response.Failure(ex.Message, 500);
+				var transferGroup = new List<GetWareHouseTransferDTO>
+				{
+
+				mapper.Map<GetWareHouseTransferDTO>(transfer)
+				};
+
+				result.Add(transferGroup);
 			}
+
+			response.Success(result);
 			return response;
 		}
 
@@ -127,37 +115,30 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
-			try
+			var transfers = await unitOfWork
+				.GetRepository<StockTransfer>()
+				.GetAsQueryable().Include(x => x.Product)
+				.Where(x => x.MarketId == marketId)
+				.OrderBy(x => x.TransferDate)
+				.ToListAsync();
+
+			if (!transfers.Any())
 			{
-				var transfers = await unitOfWork
-					.GetRepository<StockTransfer>()
-					.GetAsQueryable().Include(x => x.Product)
-					.Where(x => x.MarketId == marketId)
-					.OrderBy(x => x.TransferDate)
-					.ToListAsync();
-
-				if (!transfers.Any())
-				{
-					response.Failure("No transfers found for this product in the specified market.");
-					return response;
-				}
-
-				var result = new List<List<GetMarketTransferDTO>>();
-				foreach (var transfer in transfers)
-				{
-					var transferGroup = new List<GetMarketTransferDTO>
-					{
-					   mapper.Map<GetMarketTransferDTO>(transfer)
-					};
-					result.Add(transferGroup);
-				}
-
-				response.Success(result);
+				response.Failure("No transfers found for this market.", 404);
+				return response;
 			}
-			catch (Exception ex)
+
+			var result = new List<List<GetMarketTransferDTO>>();
+			foreach (var transfer in transfers)
 			{
-				response.Failure(ex.Message, 500);
+				var transferGroup = new List<GetMarketTransferDTO>
+				{
+				   mapper.Map<GetMarketTransferDTO>(transfer)
+				};
+				result.Add(transferGroup);
 			}
+
+			response.Success(result);
 
 			return response;
 		}

@@ -59,24 +59,16 @@ namespace WMMS.BLL.Services.Implementation
 			var response = new GenericResponseApi<GenerateTokenResponse>();
 			AppUser user = await userManager.Users.FirstOrDefaultAsync(rf => rf.RefreshToken == refreshToken);
 
-			try
+			if (user != null && user.ExpireTimeRFT > DateTime.UtcNow)
 			{
+				GenerateTokenResponse token = await tokenService.GenerateToken(user);
+				await tokenService.UpdateRefreshToken(token.RefreshToken, user, token.ExpireDate.AddMinutes(15));
 
-				if (user != null && user.ExpireTimeRFT > DateTime.UtcNow)
-				{
-					GenerateTokenResponse token = await tokenService.GenerateToken(user);
-					await tokenService.UpdateRefreshToken(token.RefreshToken, user, token.ExpireDate.AddMinutes(15));
-
-					response.Success(token);
-				}
-				else
-				{
-					response.Failure("Invalid or expired refresh token", 401);
-				}
+				response.Success(token);
 			}
-			catch (Exception ex)
+			else
 			{
-				response.Failure($"Error during login with refresh token: {ex.Message}");
+				response.Failure("Invalid or expired refresh token", 401);
 			}
 			return response;
 
