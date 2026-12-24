@@ -30,6 +30,12 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			if (createWareHouseProductDTO.ProductQuantity <= 0)
+			{
+				response.Failure("Quantity must be greater than zero", 400);
+				return response;
+			}
+
 			var mapping = mapper.Map<WareHouseInventory>(createWareHouseProductDTO);
 
 			var existingProduct = await unitOfWork
