@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using WarehouseMarketManagementSystem_WMMS_.Controllers;
@@ -52,6 +53,7 @@ namespace WMMS.Tests
 			builder.ConfigureServices(services =>
 			{
 				services.RemoveAll<DbContextOptions<AppDBContext>>();
+				services.RemoveAll<IDbContextOptionsConfiguration<AppDBContext>>();
 				services.AddDbContext<AppDBContext>(ConfigureDatabase);
 			});
 		}
