@@ -4,7 +4,7 @@
 
 A REST API for running warehouses and the markets they supply: receiving stock, transferring it to a market, selling it, and reporting on sales.
 
-Built with **ASP.NET Core 8**, **EF Core 8**, **SQL Server** and **ASP.NET Core Identity**.
+Built with **ASP.NET Core 10**, **EF Core 10**, **SQL Server** and **ASP.NET Core Identity**.
 
 ![Swagger UI](docs/swagger.png)
 
@@ -56,9 +56,9 @@ flowchart TD
 
 ### Requirements
 
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - SQL Server, Express or LocalDB
-- EF Core tools: `dotnet tool install --global dotnet-ef --version 8.0.10`
+- EF Core tools: `dotnet tool install --global dotnet-ef --version 10.0.16`
 
 ### 1. Configure
 
