@@ -81,6 +81,18 @@ namespace WMMS.Tests
 			Assert.Equal(CataloguePrice, await ListedPrice());
 		}
 
+		[Fact]
+		public async Task NegativeCataloguePriceIsRejected()
+		{
+			var product = new { id = productId, productName = "Milk", price = -1, createDate = DateTime.Now, expireDate = DateTime.Now.AddDays(7) };
+
+			await AssertStatus(HttpStatusCode.BadRequest, client.PostAsJsonAsync("/api/Product/CreateProduct", product));
+			await AssertStatus(HttpStatusCode.BadRequest, client.PutAsJsonAsync("/api/Product/UpdateProduct", product));
+
+			using var context = factory.CreateContext();
+			Assert.Equal(CataloguePrice, (await context.Products.SingleAsync()).Price);
+		}
+
 		// The market gets its stock through a transfer, as it does in real use.
 		public async Task InitializeAsync()
 		{

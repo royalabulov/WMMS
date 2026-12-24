@@ -31,6 +31,18 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			if (createSaleDto.Products.Count == 0)
+			{
+				response.Failure("A sale needs at least one product", 400);
+				return response;
+			}
+
+			if (createSaleDto.SaleDate == default)
+			{
+				response.Failure("A sale needs a date", 400);
+				return response;
+			}
+
 			var market = await unitOfWork.GetRepository<Market>().FirstOrDefaultAsync(x => x.Id == createSaleDto.MarketId);
 
 			if (market == null)
@@ -55,13 +67,19 @@ namespace WMMS.BLL.Services.Implementation
 					return response;
 				}
 
+				if (product.IsExpiredOn(createSaleDto.SaleDate))
+				{
+					response.Failure($"{product.ProductName} is past its expiry date", 400);
+					return response;
+				}
+
 				var marketInventory = await unitOfWork
 					.GetRepository<MarketInventory>()
 					.FirstOrDefaultAsync(x => x.MarketId == createSaleDto.MarketId && x.ProductId == products.ProductId);
 
 				if (marketInventory == null || !marketInventory.HasEnough(products.Quantity))
 				{
-					response.Failure("Not enough quantity for product ");
+					response.Failure($"Not enough {product.ProductName} in stock", 400);
 					return response;
 				}
 
