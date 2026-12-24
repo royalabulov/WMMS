@@ -1,5 +1,7 @@
 # WMMS – Warehouse & Market Management API
 
+[![Tests](https://github.com/royalabulov/WMMS/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/royalabulov/WMMS/actions/workflows/tests.yml)
+
 A REST API for running warehouses and the markets they supply: receiving stock, transferring it to a market, selling it, and reporting on sales.
 
 Built with **ASP.NET Core 8**, **EF Core 8**, **SQL Server** and **ASP.NET Core Identity**.
@@ -127,11 +129,14 @@ dotnet test WMMS.Tests
 The tests start the real API. They cover:
 
 - refresh token handling on logout, and the startup check for the JWT secret (in-memory database)
-- simultaneous sales, transfers and stock entries (a temporary SQL Server database, deleted afterwards)
+- which roles may call each endpoint; adding an endpoint without listing its roles fails a test (in-memory database)
+- users reaching only their own warehouse, market, stock, transfers and sales (temporary SQL Server database)
+- simultaneous sales, transfers and stock entries (temporary SQL Server database)
 
-The second group uses LocalDB by default. To use another server, set `WMMS_TEST_SQL` to its connection string.
+Temporary databases are deleted afterwards. They use LocalDB by default. To use another server, set `WMMS_TEST_SQL` to its connection string.
+
+GitHub Actions runs all tests on every pull request and on every push to `main`.
 
 ## Known limitations
 
 - List endpoints are not paginated.
-- Sales and transfers are only tested for simultaneous requests. Role and ownership rules have no tests yet.
