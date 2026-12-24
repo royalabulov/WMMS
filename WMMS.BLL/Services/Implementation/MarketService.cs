@@ -15,12 +15,14 @@ namespace WMMS.BLL.Services.Implementation
 		private readonly IUnitOfWork unitOfWork;
 		private readonly IHttpContextAccessor httpContextAccessor;
 		private readonly IMapper mapper;
+		private readonly IOwnershipService ownershipService;
 
-		public MarketService(IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, IMapper mapper)
+		public MarketService(IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, IMapper mapper, IOwnershipService ownershipService)
 		{
 			this.unitOfWork = unitOfWork;
 			this.httpContextAccessor = httpContextAccessor;
 			this.mapper = mapper;
+			this.ownershipService = ownershipService;
 		}
 
 		public async Task<GenericResponseApi<bool>> CreateMarket(CreateMarketDTO createMarketDTO)
@@ -102,6 +104,12 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<bool>> UpdateMarket(UpdateMarketDTO updateMarket)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (!await ownershipService.CanAccessMarket(updateMarket.Id))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
 
 			var getMarketId = await unitOfWork.GetRepository<Market>().GetById(updateMarket.Id);
 

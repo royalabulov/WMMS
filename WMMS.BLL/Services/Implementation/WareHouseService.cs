@@ -14,12 +14,14 @@ namespace WMMS.BLL.Services.Implementation
 		private readonly IUnitOfWork unitOfWork;
 		private readonly IMapper mapper;
 		private readonly IHttpContextAccessor httpContextAccessor;
+		private readonly IOwnershipService ownershipService;
 
-		public WareHouseService(IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor)
+		public WareHouseService(IUnitOfWork unitOfWork, IMapper mapper, IHttpContextAccessor httpContextAccessor, IOwnershipService ownershipService)
 		{
 			this.unitOfWork = unitOfWork;
 			this.mapper = mapper;
 			this.httpContextAccessor = httpContextAccessor;
+			this.ownershipService = ownershipService;
 		}
 
 		public async Task<GenericResponseApi<bool>> CreateWareHouse(CreateWareHouseDTO createWareHouse)
@@ -85,6 +87,12 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<bool>> UpdateWareHouse(UpdateWareHouseDTO updateWareHouse)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (!await ownershipService.CanAccessWareHouse(updateWareHouse.Id))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
 
 			var getWareHouseId = await unitOfWork.GetRepository<WareHouse>().GetById(updateWareHouse.Id);
 

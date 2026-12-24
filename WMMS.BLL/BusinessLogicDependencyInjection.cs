@@ -25,6 +25,7 @@ namespace WMMS.BLL
 			services.AddScoped<ILoginService, LoginService>();
 			services.AddScoped<ITokenService, TokenService>();
 			services.AddScoped<IRoleSeedService, RoleSeedService>();
+			services.AddScoped<IOwnershipService, OwnershipService>();
 			services.AddScoped<IUnitOfWork, UnitOfWork>();
 		} 
 	}

@@ -13,17 +13,25 @@ namespace WMMS.BLL.Services.Implementation
 		private readonly IUnitOfWork unitOfWork;
 		private readonly IMapper mapper;
 		private readonly IMarketInventoryService marketInventoryService;
+		private readonly IOwnershipService ownershipService;
 
-		public StockTransferService(IUnitOfWork unitOfWork, IMapper mapper, IMarketInventoryService marketInventoryService)
+		public StockTransferService(IUnitOfWork unitOfWork, IMapper mapper, IMarketInventoryService marketInventoryService, IOwnershipService ownershipService)
 		{
 			this.unitOfWork = unitOfWork;
 			this.mapper = mapper;
 			this.marketInventoryService = marketInventoryService;
+			this.ownershipService = ownershipService;
 		}
 
 		public async Task<GenericResponseApi<bool>> CreateStockTransfer(CreateStockTransferDTO createStockTransfer)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (!await ownershipService.CanTransferToMarket(createStockTransfer.WareHouseId, createStockTransfer.MarketId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
 
 			try
 			{
@@ -68,6 +76,13 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<List<List<GetWareHouseTransferDTO>>>> GetWareHouseTransfer(int wareHouseId)
 		{
 			var response = new GenericResponseApi<List<List<GetWareHouseTransferDTO>>>();
+
+			if (!await ownershipService.CanAccessWareHouse(wareHouseId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
+
 			try
 			{
 				var transfers = await unitOfWork
@@ -108,6 +123,13 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<List<List<GetMarketTransferDTO>>>> GetMarketTransfer(int marketId)
 		{
 			var response = new GenericResponseApi<List<List<GetMarketTransferDTO>>>();
+
+			if (!await ownershipService.CanAccessMarket(marketId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
+
 			try
 			{
 				var transfers = await unitOfWork
@@ -156,6 +178,12 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			if (!await ownershipService.CanAccessWareHouse(stockTransfer.WareHouseId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
+
 			unitOfWork.GetRepository<StockTransfer>().DeleteAsync(stockTransfer);
 
 			await unitOfWork.Commit();
@@ -172,6 +200,12 @@ namespace WMMS.BLL.Services.Implementation
 			if (stockTransfer == null)
 			{
 				response.Failure("Transfer not found", 404);
+				return response;
+			}
+
+			if (!await ownershipService.CanAccessWareHouse(stockTransfer.WareHouseId))
+			{
+				response.Failure("Access denied", 403);
 				return response;
 			}
 
