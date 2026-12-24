@@ -120,6 +120,12 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			if (updateWareHouseProductDTO.WareHouseQuantity < 0)
+			{
+				response.Failure("Quantity cannot be negative", 400);
+				return response;
+			}
+
 			var getProduct = await unitOfWork
 				.GetRepository<WareHouseInventory>()
 				.FirstOrDefaultAsync(x => x.ProductId == updateWareHouseProductDTO.ProductId && x.WareHouseId == updateWareHouseProductDTO.WareHouseId);

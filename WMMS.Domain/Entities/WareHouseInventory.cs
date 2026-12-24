@@ -1,8 +1,24 @@
-﻿namespace WMMS.Domain.Entities
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace WMMS.Domain.Entities
 {
 	public class WareHouseInventory : BaseEntity
 	{
-		public int WareHouseQuantity { get; set; }
+		private int wareHouseQuantity;
+
+		public int WareHouseQuantity
+		{
+			get => wareHouseQuantity;
+			set
+			{
+				if (value < 0)
+				{
+					throw new ValidationException("Quantity cannot be negative");
+				}
+
+				wareHouseQuantity = value;
+			}
+		}
 		public DateTime ArrivalDate { get; set; }
 
 
