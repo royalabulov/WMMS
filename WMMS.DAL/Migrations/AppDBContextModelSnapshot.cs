@@ -289,11 +289,18 @@ namespace WMMS.DAL.Migrations
                     b.Property<int>("ProductQuantity")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("MarketId");
-
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("MarketId", "ProductId")
+                        .IsUnique();
 
                     b.ToTable("MarketInventories");
                 });
@@ -439,6 +446,12 @@ namespace WMMS.DAL.Migrations
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("WareHouseId")
                         .HasColumnType("int");
 
@@ -449,7 +462,8 @@ namespace WMMS.DAL.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.HasIndex("WareHouseId");
+                    b.HasIndex("WareHouseId", "ProductId")
+                        .IsUnique();
 
                     b.ToTable("WareHouseInventories");
                 });

@@ -32,6 +32,23 @@ namespace WMMS.DAL.Context
 			   .Property(w => w.WareHouseQuantity)
 			   .HasField("quantity");
 
+			modelBuilder.Entity<MarketInventory>()
+			   .Property(m => m.RowVersion)
+			   .IsRowVersion();
+
+			modelBuilder.Entity<WareHouseInventory>()
+			   .Property(w => w.RowVersion)
+			   .IsRowVersion();
+
+			// One stock row per product in each market and warehouse
+			modelBuilder.Entity<MarketInventory>()
+			   .HasIndex(m => new { m.MarketId, m.ProductId })
+			   .IsUnique();
+
+			modelBuilder.Entity<WareHouseInventory>()
+			   .HasIndex(w => new { w.WareHouseId, w.ProductId })
+			   .IsUnique();
+
 
 			modelBuilder.Entity<MarketInventory>()
 				.HasOne(s => s.Product)

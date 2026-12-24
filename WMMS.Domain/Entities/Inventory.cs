@@ -11,6 +11,9 @@ namespace WMMS.Domain.Entities
 		public int ProductId { get; set; }
 		public Product Product { get; set; }
 
+		// Set by SQL Server on every change, so a save based on old stock is rejected.
+		public byte[] RowVersion { get; private set; } = null!;
+
 		protected int Quantity
 		{
 			get => quantity;

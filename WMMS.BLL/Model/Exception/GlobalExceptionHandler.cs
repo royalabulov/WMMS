@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Logging;
 using System.ComponentModel.DataAnnotations;
+using WMMS.Domain.Exceptions;
 
 namespace WMMS.BLL.Model.Exception
 {
@@ -22,6 +23,8 @@ namespace WMMS.BLL.Model.Exception
 				ValidationException => StatusCodes.Status400BadRequest,
 
 				UnauthorizedAccessException => StatusCodes.Status401Unauthorized,
+
+				StockConflictException => StatusCodes.Status409Conflict,
 
 				_ => StatusCodes.Status500InternalServerError
 			};
