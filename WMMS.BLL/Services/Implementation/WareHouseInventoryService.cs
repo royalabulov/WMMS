@@ -36,6 +36,18 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			if (await unitOfWork.GetRepository<WareHouse>().GetById(createWareHouseProductDTO.WareHouseId) == null)
+			{
+				response.Failure("Warehouse not found", 404);
+				return response;
+			}
+
+			if (await unitOfWork.GetRepository<Product>().GetById(createWareHouseProductDTO.ProductId) == null)
+			{
+				response.Failure("Product not found", 404);
+				return response;
+			}
+
 			var mapping = mapper.Map<WareHouseInventory>(createWareHouseProductDTO);
 
 			var existingProduct = await unitOfWork

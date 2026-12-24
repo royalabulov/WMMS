@@ -96,7 +96,7 @@ namespace WMMS.BLL.Services.Implementation
 
 			if (getWareHouseId == null)
 			{
-				response.Failure("Id not found");
+				response.Failure("Id not found", 404);
 				return response;
 			}
 

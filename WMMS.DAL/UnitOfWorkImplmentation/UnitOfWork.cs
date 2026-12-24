@@ -31,6 +31,18 @@ namespace WMMS.DAL.UnitOfWorkImplmentation
 			{
 				throw new StockConflictException(ex);
 			}
+			catch (DbUpdateConcurrencyException ex)
+			{
+				throw new RecordConflictException("This record was changed or deleted by another request.", ex);
+			}
+			catch (DbUpdateException ex) when (IsDuplicate(ex))
+			{
+				throw new RecordConflictException("This conflicts with an existing record. An account can own one warehouse or one market, and a warehouse supplies one market.", ex);
+			}
+			catch (DbUpdateException ex) when (IsDeleteOfUsedRecord(ex))
+			{
+				throw new RecordConflictException("This record is still used by other records and cannot be deleted.", ex);
+			}
 		}
 
 		private static bool IsStockConflict(DbUpdateException exception)
@@ -40,9 +52,20 @@ namespace WMMS.DAL.UnitOfWorkImplmentation
 				return false;
 			}
 
-			// 2601 and 2627: SQL Server rejected a duplicate row
-			return exception is DbUpdateConcurrencyException
-				|| exception.InnerException is SqlException { Number: 2601 or 2627 };
+			return exception is DbUpdateConcurrencyException || IsDuplicate(exception);
+		}
+
+		// 2601 and 2627: SQL Server rejected a duplicate row
+		private static bool IsDuplicate(DbUpdateException exception)
+		{
+			return exception.InnerException is SqlException { Number: 2601 or 2627 };
+		}
+
+		// 547: SQL Server found other rows that point to this one
+		private static bool IsDeleteOfUsedRecord(DbUpdateException exception)
+		{
+			return exception.InnerException is SqlException { Number: 547 }
+				&& exception.Entries.Any(x => x.State == EntityState.Deleted);
 		}
 
 		public void Dispose()

@@ -37,7 +37,7 @@ namespace WMMS.BLL.Services.Implementation
 
 			if (existingUser != null)
 			{
-				response.Failure("User with this email already exists.", 400);
+				response.Failure("User with this email already exists.", 409);
 				return response;
 			}
 
@@ -45,7 +45,7 @@ namespace WMMS.BLL.Services.Implementation
 
 			if (!createResult.Succeeded)
 			{
-				response.Failure(createResult.Errors.Select(x => x.Description).ToList());
+				response.Failure(createResult.Errors.Select(x => x.Description).ToList(), 400);
 				return response;
 			}
 
@@ -54,7 +54,7 @@ namespace WMMS.BLL.Services.Implementation
 			if (!addToRoleResult.Succeeded)
 			{
 				await userManager.DeleteAsync(user);
-				response.Failure("Failed to assign role. User creation has been rolled back.");
+				response.Failure("Failed to assign role. User creation has been rolled back.", 500);
 				return response;
 			}
 

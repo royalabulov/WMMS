@@ -28,18 +28,10 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
-			try
-			{
-				var mapping = mapper.Map<Product>(createProductDto);
-				await unitOfWork.GetRepository<Product>().AddAsync(mapping);
-				await unitOfWork.Commit();
-				response.Success(true);
-			}
-			catch (Exception ex)
-			{
-
-				response.Failure($"Error: {ex.Message}", 500);
-			}
+			var mapping = mapper.Map<Product>(createProductDto);
+			await unitOfWork.GetRepository<Product>().AddAsync(mapping);
+			await unitOfWork.Commit();
+			response.Success(true);
 
 			return response;
 
@@ -53,7 +45,7 @@ namespace WMMS.BLL.Services.Implementation
 
 			if (getProductId == null)
 			{
-				response.Failure("Product not found");
+				response.Failure("Product not found", 404);
 				return response;
 			}
 
