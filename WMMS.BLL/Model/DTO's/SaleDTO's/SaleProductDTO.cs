@@ -9,7 +9,6 @@ namespace WMMS.BLL.Model.DTO_s.SaleDTO_s
 	public class SaleProductDTO
 	{
 		public int ProductId { get; set; }
-		public string ProductName { get; set; }
 		public int Quantity { get; set; }
 	}
 }

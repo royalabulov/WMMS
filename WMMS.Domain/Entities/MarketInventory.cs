@@ -2,7 +2,6 @@
 {
 	public class MarketInventory : Inventory
 	{
-		public string ProductName { get; set; }
 		public int ProductQuantity
 		{
 			get => Quantity;

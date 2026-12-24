@@ -8,7 +8,6 @@ namespace WMMS.Domain.Entities
 {
 	public class StockTransfer : BaseEntity
 	{
-		public string ProductName { get; set; }
 		public int Quantity { get; set; }
 		public DateTime TransferDate { get; set; }
 

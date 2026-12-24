@@ -137,6 +137,7 @@ The tests start the real API. They cover:
 
 - refresh token handling on logout and password change, and the startup check for the JWT secret (in-memory database)
 - locking an account after repeated wrong passwords, also when they are sent at the same time (in-memory and temporary SQL Server database)
+- product names: requests need only the product ID, and lists always show the current catalogue name (SQL Server)
 - which roles may call each endpoint; adding an endpoint without listing its roles fails a test (in-memory database)
 - users reaching only their own warehouse, market, stock, transfers and sales (temporary SQL Server database)
 - simultaneous sales, transfers and stock entries (temporary SQL Server database)
