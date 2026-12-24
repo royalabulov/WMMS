@@ -10,6 +10,12 @@ namespace WMMS.BLL.Services.Implementation
 {
 	public class LoginService : ILoginService
 	{
+		// The same for unknown and locked accounts, so it does not show which emails exist.
+		private const string LoginFailed = "Invalid login attempt. Too many failed attempts lock the account for a while.";
+
+		// Accounts share a fixed number of locks, so made-up emails cannot use up memory.
+		private static readonly SemaphoreSlim[] accountLocks = Enumerable.Range(0, 1024).Select(_ => new SemaphoreSlim(1, 1)).ToArray();
+
 		private readonly SignInManager<AppUser> signInManager;
 		private readonly ITokenService tokenService;
 		private readonly UserManager<AppUser> userManager;
@@ -76,18 +82,46 @@ namespace WMMS.BLL.Services.Implementation
 
 		}
 
-		public async Task<GenericResponseApi<GenerateTokenResponse>> Login(LoginCreateDTO login)
+		public Task<GenericResponseApi<GenerateTokenResponse>> Login(LoginCreateDTO login)
+		{
+			return OneAtATime(login.Email, () => CheckLogin(login));
+		}
+
+		public Task<GenericResponseApi<bool>> PasswordReset(PasswordResetDTO passwordReset)
+		{
+			return OneAtATime(passwordReset.Email, () => ChangePassword(passwordReset));
+		}
+
+		// Guesses sent at the same time would all read the same failure count and be counted as one.
+		private async Task<T> OneAtATime<T>(string email, Func<Task<T>> action)
+		{
+			var index = (uint)userManager.NormalizeName(email).GetHashCode() % accountLocks.Length;
+			var accountLock = accountLocks[index];
+
+			await accountLock.WaitAsync();
+
+			try
+			{
+				return await action();
+			}
+			finally
+			{
+				accountLock.Release();
+			}
+		}
+
+		private async Task<GenericResponseApi<GenerateTokenResponse>> CheckLogin(LoginCreateDTO login)
 		{
 			var response = new GenericResponseApi<GenerateTokenResponse>();
 			var user = await userManager.FindByNameAsync(login.Email);
 
 			if (user == null)
 			{
-				response.Failure("Invalid login attempt.", 401);
+				response.Failure(LoginFailed, 401);
 				return response;
 			}
 
-			SignInResult result = await signInManager.CheckPasswordSignInAsync(user, login.Password, false);
+			SignInResult result = await signInManager.CheckPasswordSignInAsync(user, login.Password, lockoutOnFailure: true);
 
 			if (result.Succeeded)
 			{
@@ -100,13 +134,13 @@ namespace WMMS.BLL.Services.Implementation
 			}
 			else
 			{
-				response.Failure("Invalid login attempt.", 401);
+				response.Failure(LoginFailed, 401);
 				return response;
 			}
 		}
 
 
-		public async Task<GenericResponseApi<bool>> PasswordReset(PasswordResetDTO passwordReset)
+		private async Task<GenericResponseApi<bool>> ChangePassword(PasswordResetDTO passwordReset)
 		{
 			var response = new GenericResponseApi<bool>();
 
@@ -117,6 +151,19 @@ namespace WMMS.BLL.Services.Implementation
 				response.Failure("User not found", 404);
 				return response;
 			}
+
+			// ChangePasswordAsync ignores the lockout, so without this check passwords could be guessed here.
+			var passwordCheck = await signInManager.CheckPasswordSignInAsync(user, passwordReset.CurrentPassword, lockoutOnFailure: true);
+
+			if (!passwordCheck.Succeeded)
+			{
+				response.Failure("Incorrect password. Too many failed attempts lock the account for a while.", 400);
+				return response;
+			}
+
+			// Saved together with the new password. A rejected password saves nothing.
+			user.RefreshToken = null;
+			user.ExpireTimeRFT = null;
 
 			var result = await userManager.ChangePasswordAsync(user, passwordReset.CurrentPassword, passwordReset.NewPassword);
 
