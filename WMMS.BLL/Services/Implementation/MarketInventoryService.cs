@@ -84,6 +84,12 @@ namespace WMMS.BLL.Services.Implementation
 				return response;
 			}
 
+			if (updateMarketProductDTO.ProductPrice < 0)
+			{
+				response.Failure("Price cannot be negative", 400);
+				return response;
+			}
+
 			var getProductId = await unitOfWork
 				.GetRepository<MarketInventory>()
 				.FirstOrDefaultAsync(x => x.MarketId == updateMarketProductDTO.MarketId && x.ProductId == updateMarketProductDTO.ProductId);
