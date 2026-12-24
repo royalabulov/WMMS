@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>WarehouseMarketManagementSystem_WMMS_</RootNamespace>
+    <UserSecretsId>wmms-api-3f0c7a52-6f0e-4d0b-9f55-0d1c2b7e8a41</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,6 +29,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WMMS.BLL\WMMS.BLL.csproj" />
+    <ProjectReference Include="..\WMMS.DAL\WMMS.DAL.csproj" />
   </ItemGroup>
 
 </Project>

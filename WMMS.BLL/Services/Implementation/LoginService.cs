@@ -12,15 +12,13 @@ namespace WMMS.BLL.Services.Implementation
 	{
 		private readonly SignInManager<AppUser> signInManager;
 		private readonly ITokenService tokenService;
-		private readonly IRegisterService registerService;
 		private readonly UserManager<AppUser> userManager;
 
 
-		public LoginService(SignInManager<AppUser> signInManager, ITokenService tokenService, IRegisterService registerService, UserManager<AppUser> userManager)
+		public LoginService(SignInManager<AppUser> signInManager, ITokenService tokenService, UserManager<AppUser> userManager)
 		{
 			this.signInManager = signInManager;
 			this.tokenService = tokenService;
-			this.registerService = registerService;
 			this.userManager = userManager;
 		}
 
@@ -32,6 +30,14 @@ namespace WMMS.BLL.Services.Implementation
 			if (user?.Identity?.IsAuthenticated != true)
 			{
 				response.Failure("No active session found. User is not logged in.", 400);
+				return response;
+			}
+
+			var appUser = await userManager.GetUserAsync(user);
+
+			if (appUser != null && !await tokenService.RevokeRefreshToken(appUser))
+			{
+				response.Failure("Logout failed. Please try again.", 500);
 				return response;
 			}
 
@@ -53,7 +59,7 @@ namespace WMMS.BLL.Services.Implementation
 				if (user != null && user.ExpireTimeRFT > DateTime.UtcNow)
 				{
 					GenerateTokenResponse token = await tokenService.GenerateToken(user);
-					await registerService.UpdateRefreshToken(token.RefreshToken, user, token.ExpireDate.AddMinutes(15));
+					await tokenService.UpdateRefreshToken(token.RefreshToken, user, token.ExpireDate.AddMinutes(15));
 
 					response.Success(token);
 				}
@@ -87,7 +93,7 @@ namespace WMMS.BLL.Services.Implementation
 			{
 				GenerateTokenResponse tokenResponse = await tokenService.GenerateToken(user);
 
-				await registerService.UpdateRefreshToken(tokenResponse.RefreshToken, user, tokenResponse.ExpireDate.AddMinutes(15));
+				await tokenService.UpdateRefreshToken(tokenResponse.RefreshToken, user, tokenResponse.ExpireDate.AddMinutes(15));
 
 				response.Success(tokenResponse);
 				return response;

@@ -1,6 +1,15 @@
-@WarehouseMarketManagementSystem_WMMS__HostAddress = http://localhost:5043
+@host = http://localhost:5043
+@token = paste-the-access-token-here
 
-GET {{WarehouseMarketManagementSystem_WMMS__HostAddress}}/weatherforecast/
-Accept: application/json
+### Log in
+POST {{host}}/api/Login/Login
+Content-Type: application/json
 
-###
+{
+  "email": "admin@example.com",
+  "password": "your-password"
+}
+
+### List products
+GET {{host}}/api/Product/GetAllProduct
+Authorization: Bearer {{token}}

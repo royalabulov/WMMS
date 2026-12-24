@@ -1,13 +1,13 @@
 ﻿namespace WMMS.Domain.Entities
 {
-	public class WareHouseInventory : BaseEntity
+	public class WareHouseInventory : Inventory
 	{
-		public int WareHouseQuantity { get; set; }
-		public DateTime ArrivalDate { get; set; }
+		public int WareHouseQuantity
+		{
+			get => Quantity;
+			set => Quantity = value;
+		}
 
-
-		public int ProductId { get; set; }
-		public Product Product { get; set; }
 		public int WareHouseId { get; set; }
 		public WareHouse WareHouse { get; set; }
 

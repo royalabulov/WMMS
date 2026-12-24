@@ -5,6 +5,7 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 using WMMS.BLL.Model.Exception;
 using WMMS.BLL;
+using WMMS.BLL.Services.Interface;
 using WMMS.DAL;
 using WMMS.DAL.Context;
 using WMMS.Domain.Entities;
@@ -15,6 +16,14 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 var services = builder.Services;
 var Configuration = builder.Configuration;
+
+var jwtSecret = Configuration["AppSettings:Secret"];
+
+// HMAC-SHA256 needs a key of at least 32 bytes.
+if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+{
+	throw new InvalidOperationException("AppSettings:Secret is missing or shorter than 32 bytes. Set it with user secrets or the AppSettings__Secret environment variable.");
+}
 
 services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -50,7 +59,7 @@ services.AddCors(options =>
 
 services.AddSwaggerGen(c =>
 {
-	c.SwaggerDoc("v1", new OpenApiInfo { Title = "FinalProject.API", Version = "v1" });
+	c.SwaggerDoc("v1", new OpenApiInfo { Title = "WMMS API", Version = "v1" });
 	c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
 	{
 		In = ParameterLocation.Header,
@@ -104,7 +113,7 @@ services.AddAuthentication(options =>
 	{
 		ValidIssuer = Configuration["AppSettings:ValidIssuer"],
 		ValidAudience = Configuration["AppSettings:ValidAudience"],
-		IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["AppSettings:Secret"])),
+		IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret)),
 		ValidateIssuer = true,
 		ValidateAudience = true,
 		ValidateLifetime = true,
@@ -116,6 +125,11 @@ services.AddAuthentication(options =>
 
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+	await scope.ServiceProvider.GetRequiredService<IRoleSeedService>().SeedAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

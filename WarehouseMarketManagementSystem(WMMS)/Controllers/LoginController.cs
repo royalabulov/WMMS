@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using WMMS.BLL.Model.DTO_s.LoginDTO_s;
 using WMMS.BLL.Services.Interface;
 
@@ -23,6 +24,7 @@ namespace WarehouseMarketManagementSystem_WMMS_.Controllers
 		}
 
 		[HttpPost]
+		[Authorize]
 		public async Task<IActionResult> LogOut()
 		{
 			var result = await loginService.Logout();

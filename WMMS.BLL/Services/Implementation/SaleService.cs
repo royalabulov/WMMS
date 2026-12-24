@@ -12,16 +12,24 @@ namespace WMMS.BLL.Services.Implementation
 	{
 		private readonly IUnitOfWork unitOfWork;
 		private readonly IMapper mapper;
+		private readonly IOwnershipService ownershipService;
 
-		public SaleService(IUnitOfWork unitOfWork, IMapper mapper)
+		public SaleService(IUnitOfWork unitOfWork, IMapper mapper, IOwnershipService ownershipService)
 		{
 			this.unitOfWork = unitOfWork;
 			this.mapper = mapper;
+			this.ownershipService = ownershipService;
 		}
 
 		public async Task<GenericResponseApi<bool>> CreateSale(CreateSaleDTO createSaleDto)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (!await ownershipService.CanAccessMarket(createSaleDto.MarketId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
 
 			var market = await unitOfWork.GetRepository<Market>().FirstOrDefaultAsync(x => x.Id == createSaleDto.MarketId);
 
@@ -33,6 +41,12 @@ namespace WMMS.BLL.Services.Implementation
 
 			foreach (var products in createSaleDto.Products)
 			{
+				if (products.Quantity <= 0)
+				{
+					response.Failure("Quantity must be greater than zero", 400);
+					return response;
+				}
+
 				var product = await unitOfWork.GetRepository<Product>().FirstOrDefaultAsync(x => x.Id == products.ProductId);
 
 				if (product == null)
@@ -45,7 +59,7 @@ namespace WMMS.BLL.Services.Implementation
 					.GetRepository<MarketInventory>()
 					.FirstOrDefaultAsync(x => x.MarketId == createSaleDto.MarketId && x.ProductId == products.ProductId);
 
-				if (marketInventory == null || marketInventory.ProductQuantity < products.Quantity)
+				if (marketInventory == null || !marketInventory.HasEnough(products.Quantity))
 				{
 					response.Failure("Not enough quantity for product ");
 					return response;
@@ -53,13 +67,13 @@ namespace WMMS.BLL.Services.Implementation
 
 				var mapping = mapper.Map<Sale>(products);
 				mapping.MarketId = createSaleDto.MarketId;
-				mapping.TotalPrice = products.Quantity * products.PricePerUnit;
+				mapping.TotalPrice = products.Quantity * product.Price;
 				mapping.SaleDate = createSaleDto.SaleDate;
 
 
 				await unitOfWork.GetRepository<Sale>().AddAsync(mapping);
 
-				marketInventory.ProductQuantity -= products.Quantity;
+				marketInventory.Decrease(products.Quantity);
 				unitOfWork.GetRepository<MarketInventory>().UpdateAsync(marketInventory);
 
 			}
@@ -71,6 +85,12 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<List<GetSaleSummaryResponseDTO>>> GetAllSale(int marketId, DateTime? startDate = null, DateTime? endDate = null)
 		{
 			var response = new GenericResponseApi<List<GetSaleSummaryResponseDTO>>();
+
+			if (!await ownershipService.CanAccessMarket(marketId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
 
 			if (startDate == null)
 			{

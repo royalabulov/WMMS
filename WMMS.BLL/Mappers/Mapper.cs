@@ -14,7 +14,6 @@ namespace WMMS.BLL.Mappers
 {
 	public class Mapper : Profile
 	{
-		//MAPPERDE PROBLEM OLA BILER
 		public Mapper()
 		{
 			//Role
@@ -85,13 +84,6 @@ namespace WMMS.BLL.Mappers
 			   .ForMember(dest => dest.Quantity, opt => opt.MapFrom(src => src.Quantity))
 			   .ForMember(dest => dest.TransferDate, opt => opt.MapFrom(src => src.TransferDate));
 
-
-
-			CreateMap<StockTransfer, MarketInventory>()
-			   .ForMember(dest => dest.MarketId, opt => opt.MapFrom(src => src.MarketId))
-			   .ForMember(dest => dest.ProductId, opt => opt.MapFrom(src => src.ProductId))
-			   .ForMember(dest => dest.ProductQuantity, opt => opt.MapFrom(src => src.Quantity))
-			   .ForMember(dest => dest.ArrivalDate, opt => opt.MapFrom(src => src.TransferDate));
 
 
 			CreateMap<StockTransfer, GetWareHouseTransferDTO>()

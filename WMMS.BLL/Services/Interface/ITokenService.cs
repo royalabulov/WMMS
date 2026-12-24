@@ -7,5 +7,7 @@ namespace WMMS.BLL.Services.Interface
 	{
 		Task<GenerateTokenResponse> GenerateToken(AppUser appUser);
 		string CreateRefreshToken();
+		Task UpdateRefreshToken(string refreshToken, AppUser appUser, DateTime accessTokenData);
+		Task<bool> RevokeRefreshToken(AppUser appUser);
 	}
 }

@@ -12,15 +12,29 @@ namespace WMMS.BLL.Services.Implementation
 	{
 		private readonly IUnitOfWork unitOfWork;
 		private readonly IMapper mapper;
+		private readonly IOwnershipService ownershipService;
 
-		public WareHouseInventoryService(IUnitOfWork unitOfWork, IMapper mapper)
+		public WareHouseInventoryService(IUnitOfWork unitOfWork, IMapper mapper, IOwnershipService ownershipService)
 		{
 			this.unitOfWork = unitOfWork;
 			this.mapper = mapper;
+			this.ownershipService = ownershipService;
 		}
 		public async Task<GenericResponseApi<bool>> CreateWareHouseProduct(CreateWareHouseProductDTO createWareHouseProductDTO)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (!await ownershipService.CanAccessWareHouse(createWareHouseProductDTO.WareHouseId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
+
+			if (createWareHouseProductDTO.ProductQuantity <= 0)
+			{
+				response.Failure("Quantity must be greater than zero", 400);
+				return response;
+			}
 
 			var mapping = mapper.Map<WareHouseInventory>(createWareHouseProductDTO);
 
@@ -30,7 +44,7 @@ namespace WMMS.BLL.Services.Implementation
 
 			if (existingProduct != null)
 			{
-				existingProduct.WareHouseQuantity += mapping.WareHouseQuantity;
+				existingProduct.Increase(mapping.WareHouseQuantity);
 				existingProduct.ArrivalDate = mapping.ArrivalDate;
 
 				unitOfWork.GetRepository<WareHouseInventory>().UpdateAsync(existingProduct);
@@ -49,6 +63,12 @@ namespace WMMS.BLL.Services.Implementation
 		{
 			var response = new GenericResponseApi<List<GetAllWareHouseProductDTO>>();
 
+			if (!await ownershipService.CanAccessWareHouse(wareHouseId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
+
 			var allProducts = await unitOfWork
 				.GetRepository<WareHouseInventory>()
 				.GetAsQueryable()
@@ -65,6 +85,12 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<bool>> RemoveProduct(int ProductId, int WareHouseId)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (!await ownershipService.CanAccessWareHouse(WareHouseId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
 
 			var getProductId = await unitOfWork
 				.GetRepository<WareHouseInventory>()
@@ -87,6 +113,18 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<bool>> UpdateWareHouseProduct(UpdateWareHouseInventoryDTO updateWareHouseProductDTO)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (!await ownershipService.CanAccessWareHouse(updateWareHouseProductDTO.WareHouseId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
+
+			if (updateWareHouseProductDTO.WareHouseQuantity < 0)
+			{
+				response.Failure("Quantity cannot be negative", 400);
+				return response;
+			}
 
 			var getProduct = await unitOfWork
 				.GetRepository<WareHouseInventory>()

@@ -1,7 +1,5 @@
 ﻿using AutoMapper;
-using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using WMMS.BLL.Model.DTO_s.MarketDTO_s;
 using WMMS.BLL.Model.GenericResponseApi;
 using WMMS.BLL.Services.Interface;
@@ -13,14 +11,16 @@ namespace WMMS.BLL.Services.Implementation
 	public class MarketService : IMarketService
 	{
 		private readonly IUnitOfWork unitOfWork;
-		private readonly IHttpContextAccessor httpContextAccessor;
+		private readonly ICurrentUserService currentUserService;
 		private readonly IMapper mapper;
+		private readonly IOwnershipService ownershipService;
 
-		public MarketService(IUnitOfWork unitOfWork, IHttpContextAccessor httpContextAccessor, IMapper mapper)
+		public MarketService(IUnitOfWork unitOfWork, ICurrentUserService currentUserService, IMapper mapper, IOwnershipService ownershipService)
 		{
 			this.unitOfWork = unitOfWork;
-			this.httpContextAccessor = httpContextAccessor;
+			this.currentUserService = currentUserService;
 			this.mapper = mapper;
+			this.ownershipService = ownershipService;
 		}
 
 		public async Task<GenericResponseApi<bool>> CreateMarket(CreateMarketDTO createMarketDTO)
@@ -42,7 +42,7 @@ namespace WMMS.BLL.Services.Implementation
 
 				var mapping = mapper.Map<Market>(createMarketDTO);
 
-				var currentMarket = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+				var currentMarket = currentUserService.UserId;
 
 				if (currentMarket == null)
 				{
@@ -50,7 +50,7 @@ namespace WMMS.BLL.Services.Implementation
 					return response;
 				}
 
-				mapping.AppUserId = int.Parse(currentMarket);
+				mapping.AppUserId = currentMarket.Value;
 
 				await unitOfWork.GetRepository<Market>().AddAsync(mapping);
 				await unitOfWork.Commit();
@@ -102,6 +102,12 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<bool>> UpdateMarket(UpdateMarketDTO updateMarket)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (!await ownershipService.CanAccessMarket(updateMarket.Id))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
 
 			var getMarketId = await unitOfWork.GetRepository<Market>().GetById(updateMarket.Id);
 

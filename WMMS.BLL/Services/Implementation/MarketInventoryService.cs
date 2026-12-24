@@ -12,58 +12,24 @@ namespace WMMS.BLL.Services.Implementation
 	{
 		private readonly IUnitOfWork unitOfWork;
 		private readonly IMapper mapper;
+		private readonly IOwnershipService ownershipService;
 
-		public MarketInventoryService(IUnitOfWork unitOfWork, IMapper mapper)
+		public MarketInventoryService(IUnitOfWork unitOfWork, IMapper mapper, IOwnershipService ownershipService)
 		{
 			this.unitOfWork = unitOfWork;
 			this.mapper = mapper;
+			this.ownershipService = ownershipService;
 		}
-
-		//Mehsul vay-yoxdu onu yoxluyuram
-		public async Task<MarketInventory> GetMarketInventoryAsync(int marketId, int productId)
-		{
-			return await unitOfWork.GetRepository<MarketInventory>()
-				.FirstOrDefaultAsync(x => x.MarketId == marketId && x.ProductId == productId);
-		}
-
-		//StockTransfer de caqirilacaq method
-		public async Task AddOrUpdateMarketInventoryAsync(StockTransfer stockTransfer)
-		{
-
-			if (stockTransfer.MarketId == 0 || stockTransfer.ProductId == 0 || stockTransfer.Quantity <= 0)
-			{
-				throw new ArgumentException("MarketId, ProductId and Quantity must be provided and valid.");
-			}
-
-			var marketinventory = await GetMarketInventoryAsync(stockTransfer.MarketId, stockTransfer.ProductId);
-
-			if (marketinventory != null)
-			{
-				marketinventory.ProductQuantity += stockTransfer.Quantity;
-				marketinventory.ArrivalDate = stockTransfer.TransferDate;
-
-				unitOfWork.GetRepository<MarketInventory>().UpdateAsync(marketinventory);
-			}
-			else
-			{
-				var mapping = mapper.Map<MarketInventory>(stockTransfer);
-
-				if (mapping.MarketId == 0 || mapping.ProductId == 0 || mapping.ProductQuantity <= 0)
-				{
-					throw new ArgumentException("Invalid data when mapping to MarketInventory.");
-				}
-
-				await unitOfWork.GetRepository<MarketInventory>().AddAsync(mapping);
-
-			}
-			await unitOfWork.Commit();
-
-		}
-
 
 		public async Task<GenericResponseApi<List<GetAllMarketProductDTO>>> AllMarketProduct(int marketId)
 		{
 			var response = new GenericResponseApi<List<GetAllMarketProductDTO>>();
+
+			if (!await ownershipService.CanAccessMarket(marketId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
 
 			var allProducts = await unitOfWork
 				.GetRepository<MarketInventory>()
@@ -80,6 +46,12 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<bool>> DeleteProduct(int productId, int marketId)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (!await ownershipService.CanAccessMarket(marketId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
 
 			var getProductId = await unitOfWork
 				.GetRepository<MarketInventory>()
@@ -99,6 +71,18 @@ namespace WMMS.BLL.Services.Implementation
 		public async Task<GenericResponseApi<bool>> UpdateMarketProduct(UpdateMarketProductDTO updateMarketProductDTO)
 		{
 			var response = new GenericResponseApi<bool>();
+
+			if (!await ownershipService.CanAccessMarket(updateMarketProductDTO.MarketId))
+			{
+				response.Failure("Access denied", 403);
+				return response;
+			}
+
+			if (updateMarketProductDTO.ProductQuantity < 0)
+			{
+				response.Failure("Quantity cannot be negative", 400);
+				return response;
+			}
 
 			var getProductId = await unitOfWork
 				.GetRepository<MarketInventory>()

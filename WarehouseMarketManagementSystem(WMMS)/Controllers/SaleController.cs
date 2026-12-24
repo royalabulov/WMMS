@@ -1,12 +1,15 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using WMMS.BLL.Model.DTO_s.SaleDTO_s;
 using WMMS.BLL.Services.Interface;
+using WMMS.Domain.Constants;
 
 namespace WarehouseMarketManagementSystem_WMMS_.Controllers
 {
 	[Route("api/[controller]/[action]")]
 	[ApiController]
+	[Authorize(Roles = $"{RoleNames.Admin},{RoleNames.Manager}")]
 	public class SaleController : ControllerBase
 	{
 		private readonly ISaleService saleService;
