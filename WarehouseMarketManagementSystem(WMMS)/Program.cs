@@ -51,7 +51,7 @@ services.AddCors(options =>
 
 services.AddSwaggerGen(c =>
 {
-	c.SwaggerDoc("v1", new OpenApiInfo { Title = "FinalProject.API", Version = "v1" });
+	c.SwaggerDoc("v1", new OpenApiInfo { Title = "WMMS API", Version = "v1" });
 	c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
 	{
 		In = ParameterLocation.Header,

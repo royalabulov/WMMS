@@ -14,7 +14,6 @@ namespace WMMS.BLL.Mappers
 {
 	public class Mapper : Profile
 	{
-		//MAPPERDE PROBLEM OLA BILER
 		public Mapper()
 		{
 			//Role
